@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>سُلَّم | حلول رياضيات المنهاج السوري (v1.0.0)</title>
     <script>
         window.MathJax = {
@@ -13,7 +13,7 @@
             svg: { fontCache: 'global' }
         };
     </script>
-    <link rel="stylesheet" href="style.css?v=11">
+    <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
@@ -23,7 +23,7 @@
             <div class="logo-badge">سُلَّم</div>
             <div>
                 <h1>منصة سُلَّم التعليمية</h1>
-                <span class="subtitle">حلول رياضيات المنهاج السوري وفق السلم الوزاري • v1.0.0</span>
+                <span class="subtitle">حلول رياضيات المنهاج السوري • v1.0.0</span>
             </div>
         </div>
 
@@ -40,7 +40,7 @@
     <!-- شريط تحديد الصف الدراسي والمبحث -->
     <section class="context-bar">
         <div class="selector-group">
-            <label for="stageSelect">المرحلة الدراسية:</label>
+            <label for="stageSelect">المرحلة:</label>
             <select id="stageSelect">
                 <option value="elementary">التعليم الأساسي (الحلقة الأولى: 1 - 6)</option>
                 <option value="middle">التعليم الأساسي (الحلقة الثانية: 7 - 9)</option>
@@ -54,7 +54,7 @@
         </div>
 
         <div class="selector-group">
-            <label for="subjectSelect">المبحث / الكتاب:</label>
+            <label for="subjectSelect">المبحث:</label>
             <select id="subjectSelect"></select>
         </div>
     </section>
@@ -66,10 +66,10 @@
         <section class="card input-card">
             <div class="input-header">
                 <h2>أدخل المسألة أو المعادلة الرياضية</h2>
-                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                    <button type="button" id="openCameraBtn" class="upload-btn">📷 فتح الكاميرا مباشرة</button>
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                    <button type="button" id="openCameraBtn" class="upload-btn">📷 كاميرا</button>
                     <label for="imageInput" class="upload-btn">
-                        🖼️ اختيار صورة
+                        🖼️ صورة
                         <input type="file" id="imageInput" accept="image/*" capture="environment" hidden>
                     </label>
                 </div>
@@ -82,14 +82,14 @@
             </div>
 
             <div class="input-wrapper">
-                <textarea id="problemInput" rows="3" placeholder="اكتب المسألة هنا أو اختر من الرموز بالأسفل..."></textarea>
-                <button type="button" id="clearAllBtn" title="مسح المسألة" style="padding:0.75rem 1rem; border-radius:10px; border:1.5px solid #ef4444; background:rgba(239,68,68,0.1); color:#ef4444; font-weight:800; cursor:pointer; white-space:nowrap;">🗑️ مسح</button>
+                <textarea id="problemInput" rows="2" placeholder="اكتب المسألة هنا أو اختر من الرموز بالأسفل..."></textarea>
+                <button type="button" id="clearAllBtn" title="مسح المسألة" style="padding:0.5rem 0.75rem; border-radius:8px; border:1.5px solid #ef4444; background:rgba(239,68,68,0.1); color:#ef4444; font-weight:800; cursor:pointer; white-space:nowrap; font-size:0.85rem;">🗑️ مسح</button>
             </div>
 
-            <div id="liveMathPreview" dir="ltr" style="display:none; background:var(--bg-sub); border:1px dashed var(--primary); border-radius:8px; padding:0.45rem 0.85rem; margin-top:0.6rem; font-size:1.15rem; font-weight:800; color:var(--primary); text-align:center;"></div>
-            <div id="liveFracBar" dir="ltr" style="display:none; width:100%; box-sizing:border-box; background:var(--bg-sub); border:1.5px dashed var(--primary); border-radius:10px; padding:0.55rem 1rem; margin-top:0.6rem; font-size:1.25rem; font-weight:800; color:var(--primary); text-align:center;"></div>
+            <div id="liveMathPreview" dir="ltr" style="display:none; background:var(--bg-sub); border:1px dashed var(--primary); border-radius:6px; padding:0.35rem 0.65rem; margin-top:0.4rem; font-size:1rem; font-weight:800; color:var(--primary); text-align:center;"></div>
+            <div id="liveFracBar" dir="ltr" style="display:none; width:100%; box-sizing:border-box; background:var(--bg-sub); border:1.5px dashed var(--primary); border-radius:8px; padding:0.4rem 0.75rem; margin-top:0.4rem; font-size:1.1rem; font-weight:800; color:var(--primary); text-align:center;"></div>
 
-            <button id="solveBtn" class="btn-primary" style="margin-top:0.75rem; width:100%; padding:0.65rem; font-size:1.05rem;">
+            <button id="solveBtn" class="btn-primary" style="margin-top:0.5rem; width:100%; padding:0.55rem; font-size:0.95rem;">
                 ✨ حل المسألة واشرحها وفق المنهاج السوري
             </button>
 
@@ -122,9 +122,9 @@
                         <button type="button" data-insert="log()">log(x)</button>
                         <button type="button" data-insert="e^">eˣ</button>
                         <button type="button" data-insert="e">e</button>
-                        <button type="button" data-insert="sin()">جا sin</button>
-                        <button type="button" data-insert="cos()">جتا cos</button>
-                        <button type="button" data-insert="tan()">ظا tan</button>
+                        <button type="button" data-insert="sin()">sin</button>
+                        <button type="button" data-insert="cos()">cos</button>
+                        <button type="button" data-insert="tan()">tan</button>
                         <button type="button" data-insert="abs()">|x|</button>
                         <button type="button" data-insert="pi">π</button>
                         <button type="button" data-insert=" > ">&gt;</button>
@@ -137,15 +137,15 @@
                 <div class="kb-group">
                     <div class="kb-group-title">3️⃣ النهايات والاشتقاق والتكامل والمتتاليات</div>
                     <div class="kb-grid active">
-                        <button type="button" data-insert="أوجد نهاية التابع f(x) = عندما x يسعى إلى ">lim نهاية</button>
-                        <button type="button" data-insert="أوجد مشتق التابع f(x) = ">f'(x) اشتقاق</button>
+                        <button type="button" data-insert="أوجد نهاية التابع f(x) = عندما x يسعى إلى ">lim</button>
+                        <button type="button" data-insert="أوجد مشتق التابع f(x) = ">f'(x)</button>
                         <button type="button" data-insert="ادرس تغيرات التابع ونظم جدولاً بها: f(x) = ">جدول تغيرات</button>
-                        <button type="button" data-insert="ادرس إشارة المقدار: ">دراسة إشارة</button>
-                        <button type="button" data-insert="احسب التكامل: ">∫ dx تكامل</button>
-                        <button type="button" data-insert="متتالية معرفة بالعلاقة u_n = ">متتالية uₙ</button>
-                        <button type="button" data-insert="أثبت بالتدريج أن: ">إثبات بالتدريج</button>
+                        <button type="button" data-insert="ادرس إشارة المقدار: ">إشارة</button>
+                        <button type="button" data-insert="احسب التكامل: ">∫ dx</button>
+                        <button type="button" data-insert="متتالية معرفة بالعلاقة u_n = ">uₙ</button>
+                        <button type="button" data-insert="أثبت بالتدريج أن: ">بالتدريج</button>
                         <button type="button" data-insert="+∞">+∞</button>
-                        <button type="button" data-insert="-∞</button>
+                        <button type="button" data-insert="-∞">-∞</button>
                     </div>
                 </div>
 
@@ -154,23 +154,23 @@
                     <div class="kb-grid active">
                         <button type="button" data-insert="i">i</button>
                         <button type="button" data-insert="z = ">z</button>
-                        <button type="button" data-insert="مرافق العدد العقدي z ">z̄ المرافق</button>
-                        <button type="button" data-insert="طويلة العدد العقدي |z| ">|z| الطويلة</button>
+                        <button type="button" data-insert="مرافق العدد العقدي z ">z̄</button>
+                        <button type="button" data-insert="طويلة العدد العقدي |z| ">|z|</button>
                         <button type="button" data-insert="زاوية العدد العقدي arg(z) ">arg(z)</button>
                         <button type="button" data-insert="اكتب بالشكل المثلثي والأسي: ">شكل مثلثي/أسي</button>
-                        <button type="button" data-insert="حل في مجموعة الأعداد العقدية C المعادلة: ">معادلة في ℂ</button>
+                        <button type="button" data-insert="حل في مجموعة الأعداد العقدية C المعادلة: ">معادلة ℂ</button>
                     </div>
                 </div>
 
                 <div class="kb-group">
                     <div class="kb-group-title">5️⃣ التحليل التوافقي والاحتمالات</div>
                     <div class="kb-grid active">
-                        <button type="button" data-insert="توافيق C(n, r) = ">Cₙʳ توافيق</button>
-                        <button type="button" data-insert="تراتيب P(n, r) = ">Aₙʳ تراتيب</button>
-                        <button type="button" data-insert="!">n! عاملي</button>
+                        <button type="button" data-insert="توافيق C(n, r) = ">Cₙʳ</button>
+                        <button type="button" data-insert="تراتيب P(n, r) = ">Aₙʳ</button>
+                        <button type="button" data-insert="!">n!</button>
                         <button type="button" data-insert="احسب احتمال الحدث P(A) ">P(A)</button>
                         <button type="button" data-insert="الاحتمال الشرطي P(A|B) ">P(A|B)</button>
-                        <button type="button" data-insert="أوجد التوقع الرياضي E(X) والتباين V(X) للمتغير العشوائي ">E(X) و V(X)</button>
+                        <button type="button" data-insert="أوجد التوقع الرياضي E(X) والتباين V(X) للمتغير العشوائي ">E(X)/V(X)</button>
                     </div>
                 </div>
 
@@ -178,15 +178,14 @@
                     <div class="kb-group-title">6️⃣ الهندسة التحليلية والأشعة في الفراغ</div>
                     <div class="kb-grid active">
                         <button type="button" data-insert="الشعاع AB ">AB⃗</button>
-                        <button type="button" data-insert="الجداء السلمي للشعاعين u و v ">u⃗ · v⃗</button>
+                        <button type="button" data-insert="الجداء السلمي للشعاعين u و v ">u⃗·v⃗</button>
                         <button type="button" data-insert="معادلة المستوي (P): ">المستوي (P)</button>
-                        <button type="button" data-insert="مسافة النقطة A عن المستوي (P) ">بعد نقطة عن مستوي</button>
+                        <button type="button" data-insert="مسافة النقطة A عن المستوي (P) ">بعد نقطة</button>
                         <button type="button" data-insert="معادلة الكرة التي مركزها ">معادلة كرة</button>
-                        <button type="button" data-insert="مثلث قائم في A فيه ">مثلث قائم</button>
-                        <button type="button" data-insert="∥">∥ يوازي</button>
-                        <button type="button" data-insert="⊥">⊥ يعامد</button>
-                        <button type="button" data-insert="∈">∈ ينتمي</button>
-                        <button type="button" data-insert="∉">∉ لا ينتمي</button>
+                        <button type="button" data-insert="∥">∥</button>
+                        <button type="button" data-insert="⊥">⊥</button>
+                        <button type="button" data-insert="∈">∈</button>
+                        <button type="button" data-insert="∉">∉</button>
                     </div>
                 </div>
             </div>
@@ -206,14 +205,14 @@
                     <span id="engineBadge" class="badge">محرك الحساب الدقيق</span>
                 </div>
                 <div class="solution-actions">
-                <button type="button" id="stepModeBtn" class="btn-outline" title="وضع الكشف التدريجي">👁️ تدريجي</button>
-                <button type="button" id="revealNextBtn" class="btn-primary hidden" style="padding:0.3rem 0.7rem; font-size:0.86rem;">➕ الخطوة التالية</button>
-                <button type="button" id="saveSolutionBtn" class="btn-success" title="حفظ في دفتري">⭐ حفظ</button>
+                    <button type="button" id="stepModeBtn" class="btn-outline" title="وضع الكشف التدريجي">👁️ تدريجي</button>
+                    <button type="button" id="revealNextBtn" class="btn-primary hidden" style="padding:0.25rem 0.6rem; font-size:0.8rem;">➕ التالي</button>
+                    <button type="button" id="saveSolutionBtn" class="btn-success" title="حفظ في دفتري">⭐ حفظ</button>
+                </div>
             </div>
-        </div>
 
-        <div id="problemDisplay" class="problem-display"></div>
-        <div id="stepsContainer" class="steps-list"></div>
+            <div id="problemDisplay" class="problem-display"></div>
+            <div id="stepsContainer" class="steps-list"></div>
 
             <div class="final-box">
                 <span class="final-label">النتيجة النهائية:</span>
@@ -222,22 +221,22 @@
 
             <div id="practiceBox" class="practice-box hidden">
                 <h4 id="practiceTitle">✏️ تمرين تدريبي مقترح:</h4>
-                <p id="practiceText" style="margin-bottom:0.6rem;"></p>
-                <button type="button" id="tryPracticeBtn" class="btn-outline" style="padding:0.35rem 0.8rem; font-size:0.86rem;">حل هذا التمرين بنفسك</button>
+                <p id="practiceText" style="margin-bottom:0.5rem;"></p>
+                <button type="button" id="tryPracticeBtn" class="btn-outline" style="padding:0.3rem 0.7rem; font-size:0.8rem;">حل هذا التمرين بنفسك</button>
             </div>
         </section>
 
     </main>
 
-    <!-- بطاقة حول الإصدار والدعم الفني (ثابتة في أسفل الشاشة أو في القائمة) -->
-    <div style="background:var(--bg-card); border-top:1px solid var(--border-color); padding:0.5rem 1.2rem; display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; color:var(--text-muted); flex-shrink:0; flex-wrap:wrap; gap:0.5rem;">
-        <div>📐 تطوير وتصميم: <strong>Ali Ibrahem</strong> • منصة سُلَّم التعليمية</div>
+    <!-- بطاقة حول الإصدار والدعم الفني -->
+    <footer class="footer-bar">
+        <div>📐 تصميم: <strong>Ali Ibrahem</strong> • سُلَّم</div>
         <div>
-            <a href="https://wa.me/963988991917?text=مرحباً أستاذ علي، أود التواصل بخصوص تطبيق سُلَّم للرياضيات" target="_blank" style="color:#25d366; text-decoration:none; font-weight:700; display:inline-flex; align-items:center; gap:0.3rem;">
-                💬 التواصل والدعم الفني عبر واتساب (963988991917)
+            <a href="https://wa.me/963988991917?text=مرحباً أستاذ علي، أود التواصل بخصوص تطبيق سُلَّم للرياضيات" target="_blank" style="color:#25d366; text-decoration:none; font-weight:700; display:inline-flex; align-items:center; gap:0.2rem;">
+                💬 واتساب (963988991917)
             </a>
         </div>
-    </div>
+    </footer>
 
     <!-- درج دفتري التعليمي -->
     <div id="notebookDrawer" class="drawer hidden" style="right:0;">
@@ -252,36 +251,36 @@
     <div id="settingsModal" class="modal-overlay hidden">
         <div class="modal-box">
             <div class="modal-header">
-                <h3>⚙️ إعدادات وتفعيل السيرفرات الذكية</h3>
+                <h3>⚙️ إعدادات السيرفرات الذكية</h3>
                 <button type="button" id="closeSettingsBtn" class="btn-icon">✖</button>
             </div>
 
             <div class="modal-tabs">
-                <button type="button" class="m-tab active" data-mtab="ai">🤖 السيرفرات والتفعيل</button>
+                <button type="button" class="m-tab active" data-mtab="ai">🤖 السيرفرات</button>
                 <button type="button" class="m-tab" data-mtab="theme">🎨 المظهر</button>
-                <button type="button" class="m-tab" data-mtab="help">❓ المساعدة والشرح</button>
-                <button type="button" class="m-tab" data-mtab="about">ℹ️ حول الإصدار والدعم</button>
+                <button type="button" class="m-tab" data-mtab="help">❓ المساعدة</button>
+                <button type="button" class="m-tab" data-mtab="about">ℹ️ حول</button>
             </div>
 
             <div class="modal-body">
                 <!-- تبويب 1: السيرفرات والتفعيل -->
                 <div class="m-pane active" id="mpane-ai">
-                    <label class="field-label">اختر السيرفر الذكي للمسائل الكلامية والصور:</label>
+                    <label class="field-label">اختر السيرفر الذكي للمسائل والصور:</label>
                     <select id="aiProviderSelect" class="full-select">
-                        <option value="demo">الوضع المحلي (حل العمليات البسيطة بدون إنترنت)</option>
+                        <option value="demo">الوضع المحلي (بدون إنترنت)</option>
                         <option value="gemini">السيرفر 1 Gemini (Google AI Studio)</option>
                         <option value="github">السيرفر 2 GPT-4o (GitHub Models)</option>
-                        <option value="groq">السيرفر 3 Groq (السرعة الفائقة Llama/Qwen)</option>
+                        <option value="groq">السيرفر 3 Groq (السرعة الفائقة)</option>
                         <option value="openrouter">السيرفر 4 OpenRouter (DeepSeek/Claude)</option>
-                        <option value="ollama">السيرفر 5 Ollama (محلي بدون إنترنت)</option>
+                        <option value="ollama">السيرفر 5 Ollama (محلي)</option>
                         <option value="openai">السيرفر 6 ChatGPT (OpenAI)</option>
-                        <option value="deepseek">السيرفر 7 DeepSeek (المتخصص)</option>
+                        <option value="deepseek">السيرفر 7 DeepSeek</option>
                     </select>
 
                     <div id="apiKeySection" class="provider-box hidden">
                         <label class="field-label" id="keyFieldLabel">كود التفعيل / مفتاح الربط (API Key): <span id="keyStatusBadge" class="status-tag"></span></label>
                         <input type="password" id="universalKeyInput" placeholder="أدخل كود التفعيل هنا..." class="full-input">
-                        <small id="providerHint" style="display:block; margin-top:0.35rem; color:var(--text-muted);"></small>
+                        <small id="providerHint" style="display:block; margin-top:0.3rem; color:var(--text-muted);"></small>
                     </div>
 
                     <div id="ollamaSection" class="provider-box hidden">
@@ -295,64 +294,64 @@
                     </div>
 
                     <div class="provider-box">
-                        <label class="field-label">إعدادات البروكسي (للمناطق المحجوبة):</label>
+                        <label class="field-label">إعدادات البروكسي:</label>
                         <input type="text" id="proxyUrlInput" placeholder="مثال: socks5h://127.0.0.1:9050" class="full-input">
                         
-                        <div style="margin-top:0.8rem; display:flex; justify-content:space-between; align-items:center;">
-                            <span id="vpnStatusText" style="font-size:0.85rem; font-weight:700;">الحالة: غير متوفر في هذه النسخة</span>
-                            <button type="button" id="toggleVpnBtn" class="btn-outline" style="padding:0.3rem 0.6rem; font-size:0.8rem;">تفعيل VPN</button>
+                        <div style="margin-top:0.6rem; display:flex; justify-content:space-between; align-items:center;">
+                            <span id="vpnStatusText" style="font-size:0.8rem; font-weight:700;">الحالة: غير متوفر</span>
+                            <button type="button" id="toggleVpnBtn" class="btn-outline" style="padding:0.25rem 0.5rem; font-size:0.75rem;">تفعيل VPN</button>
                         </div>
                     </div>
 
                     <!-- أزرار واتساب لطلب كود التفعيل لكل سيرفر -->
                     <div class="provider-box" style="background:var(--primary-soft); border-color:var(--primary);">
-                        <label class="field-label" style="color:var(--primary);">📲 طلب كود التفعيل عبر واتساب للمطور (963988991917):</label>
-                        <div style="display:flex; flex-direction:column; gap:0.4rem; margin-top:0.4rem;">
-                            <a href="https://wa.me/963988991917?text=أريد كود تفعيل السيرفر 1 (Gemini) لمنصة سُلَّم للرياضيات" target="_blank" class="whatsapp-btn" style="padding:0.4rem; font-size:0.85rem;">
-                                💬 طلب كود تفعيل السيرفر 1 (Gemini) عبر واتساب
+                        <label class="field-label" style="color:var(--primary);">📲 طلب كود التفعيل عبر واتساب (963988991917):</label>
+                        <div style="display:flex; flex-direction:column; gap:0.35rem; margin-top:0.35rem;">
+                            <a href="https://wa.me/963988991917?text=أريد كود تفعيل السيرفر 1 (Gemini) لمنصة سُلَّم للرياضيات" target="_blank" class="whatsapp-btn" style="padding:0.35rem; font-size:0.8rem;">
+                                💬 طلب تفعيل السيرفر 1 (Gemini)
                             </a>
-                            <a href="https://wa.me/963988991917?text=أريد كود تفعيل السيرفر 2 (GPT-4o) لمنصة سُلَّم للرياضيات" target="_blank" class="whatsapp-btn" style="padding:0.4rem; font-size:0.85rem; background:#1d4ed8;">
-                                💬 طلب كود تفعيل السيرفر 2 (GPT-4o) عبر واتساب
+                            <a href="https://wa.me/963988991917?text=أريد كود تفعيل السيرفر 2 (GPT-4o) لمنصة سُلَّم للرياضيات" target="_blank" class="whatsapp-btn" style="padding:0.35rem; font-size:0.8rem; background:#1d4ed8;">
+                                💬 طلب تفعيل السيرفر 2 (GPT-4o)
                             </a>
-                            <a href="https://wa.me/963988991917?text=أريد كود تفعيل السيرفر 3 (Groq) لمنصة سُلَّم للرياضيات" target="_blank" class="whatsapp-btn" style="padding:0.4rem; font-size:0.85rem; background:#d97706;">
-                                💬 طلب كود تفعيل السيرفر 3 (Groq) عبر واتساب
+                            <a href="https://wa.me/963988991917?text=أريد كود تفعيل السيرفر 3 (Groq) لمنصة سُلَّم للرياضيات" target="_blank" class="whatsapp-btn" style="padding:0.35rem; font-size:0.8rem; background:#d97706;">
+                                💬 طلب تفعيل السيرفر 3 (Groq)
                             </a>
                         </div>
                     </div>
 
-                    <div id="testResultBox" class="hidden" style="margin-top:0.8rem; padding:0.65rem 0.85rem; border-radius:9px; font-size:0.88rem; font-weight:700;"></div>
-                    <div style="display:flex; gap:0.55rem; margin-top:0.85rem;">
-                        <button type="button" id="testConnectionBtn" class="btn-outline" style="flex:1; padding:0.6rem;">🔍 اختبار الاتصال</button>
-                        <button type="button" id="saveSettingsBtn" class="btn-primary" style="flex:1.4; padding:0.6rem;">💾 حفظ وتطبيق</button>
+                    <div id="testResultBox" class="hidden" style="margin-top:0.7rem; padding:0.5rem 0.75rem; border-radius:8px; font-size:0.82rem; font-weight:700;"></div>
+                    <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+                        <button type="button" id="testConnectionBtn" class="btn-outline" style="flex:1; padding:0.5rem; font-size:0.85rem;">🔍 اختبار الاتصال</button>
+                        <button type="button" id="saveSettingsBtn" class="btn-primary" style="flex:1.4; padding:0.5rem; font-size:0.85rem;">💾 حفظ وتطبيق</button>
                     </div>
                 </div>
 
                 <!-- تبويب 2: المظهر -->
                 <div class="m-pane" id="mpane-theme">
-                    <p style="margin-bottom:0.8rem; color:var(--text-muted);">اختر مظهر الواجهة المريح لعينيك أثناء الدراسة:</p>
-                    <div style="display:flex; gap:0.75rem;">
-                        <button type="button" id="setLightBtn" class="btn-outline" style="flex:1; padding:0.75rem;">☀️ الوضع النهاري (الفاتح)</button>
-                        <button type="button" id="setDarkBtn" class="btn-outline" style="flex:1; padding:0.75rem;">🌙 الوضع الليلي (الداكن)</button>
+                    <p style="margin-bottom:0.7rem; color:var(--text-muted); font-size:0.88rem;">اختر مظهر الواجهة المريح أثناء الدراسة:</p>
+                    <div style="display:flex; gap:0.6rem;">
+                        <button type="button" id="setLightBtn" class="btn-outline" style="flex:1; padding:0.6rem; font-size:0.85rem;">☀️ الوضع الفاتح</button>
+                        <button type="button" id="setDarkBtn" class="btn-outline" style="flex:1; padding:0.6rem; font-size:0.85rem;">🌙 الوضع الداكن</button>
                     </div>
                 </div>
 
                 <!-- تبويب 3: المساعدة -->
                 <div class="m-pane" id="mpane-help">
-                    <div class="help-item"><strong>1. شريط الصفوف والمباحث:</strong> اختر مرحلتك وصفك الدراسي ليتم ضبط القوانين ومستوى الشرح حسب المنهاج السوري.</div>
-                    <div class="help-item"><strong>2. لوحة المفاتيح الرياضية:</strong> إدراج رموز الجبر، اللوغاريتم، النهايات والتكامل، العقدية، الاحتمالات، والأشعة بنقرة واحدة.</div>
+                    <div class="help-item"><strong>1. شريط الصفوف والمباحث:</strong> اختر مرحلتك وصفك الدراسي ليتم ضبط القوانين حسب المنهاج السوري.</div>
+                    <div class="help-item"><strong>2. لوحة المفاتيح الرياضية:</strong> إدراج رموز الجبر، اللوغاريتم، النهايات، التكامل، العقدية، والاحتمالات بنقرة واحدة.</div>
                     <div class="help-item"><strong>3. الكاميرا المباشرة:</strong> التقط صورة للمسألة من الكتاب أو الدفتر ليحلها النظام تلقائياً.</div>
-                    <div class="help-item"><strong>4. دفتري التعليمي:</strong> يحفظ المسائل وحلولها على جهازك لمراجعتها في أي وقت بدون إنترنت.</div>
+                    <div class="help-item"><strong>4. دفتري التعليمي:</strong> يحفظ المسائل وحلولها على جهازك لمراجعتها بدون إنترنت.</div>
                 </div>
 
                 <!-- تبويب 4: حول الإصدار والدعم الفني -->
                 <div class="m-pane" id="mpane-about">
                     <div class="about-card">
-                        <h4>📐 منصة سُلَّم التعليمية (Sullam-Math-SY) - نسخة الهاتف المستقلة</h4>
-                        <p><strong>رقم الإصدار:</strong> v1.0.0 (الإ إصدار المحمول المستقل)</p>
+                        <h4>📐 منصة سُلَّم التعليمية (Sullam-Math-SY)</h4>
+                        <p><strong>رقم الإصدار:</strong> v1.0.0 (نسخة المحمول المستقلة)</p>
                         <p><strong>تطوير وتصميم:</strong> المطور <strong>Ali Ibrahem</strong></p>
-                        <p><strong>الدعم الفني والتفعيل:</strong> للتواصل وطلب أكواد التفعيل، يراسلك المطور عبر واتساب على الرقم: <strong>963988991917</strong>.</p>
+                        <p><strong>الدعم الفني:</strong> <strong>963988991917</strong></p>
                         <a href="https://wa.me/963988991917?text=مرحباً أستاذ علي، أود التواصل بخصوص تطبيق سُلَّم للرياضيات" target="_blank" class="whatsapp-btn">
-                            💬 تواصل مع المطور Ali Ibrahem عبر واتساب
+                            💬 تواصل مع المطور عبر واتساب
                         </a>
                     </div>
                 </div>
@@ -362,7 +361,7 @@
 
     <!-- نافذة الكاميرا المباشرة -->
     <div id="cameraModal" class="modal-overlay hidden">
-        <div class="modal-box" style="width:640px;">
+        <div class="modal-box" style="width:100%; max-width:100%;">
             <div class="modal-header">
                 <h3>📷 التقاط مسألة رياضية بالكاميرا</h3>
                 <button type="button" id="closeCameraBtn" class="btn-icon">✖</button>
@@ -370,14 +369,14 @@
             <div class="modal-body" style="padding:0; position:relative; background:#000; display:flex; align-items:center; justify-content:center; overflow:hidden; aspect-ratio:4/3;">
                 <video id="cameraVideo" autoplay playsinline style="width:100%; height:100%; object-fit:cover;"></video>
                 <canvas id="cameraCanvas" style="display:none;"></canvas>
-                <div style="position:absolute; bottom:1.5rem; left:0; right:0; display:flex; justify-content:center;">
-                    <button type="button" id="capturePhotoBtn" style="width:64px; height:64px; border-radius:50%; border:5px solid #fff; background:var(--primary); box-shadow:0 0 15px rgba(0,0,0,0.5);"></button>
+                <div style="position:absolute; bottom:1.2rem; left:0; right:0; display:flex; justify-content:center;">
+                    <button type="button" id="capturePhotoBtn" style="width:56px; height:56px; border-radius:50%; border:4px solid #fff; background:var(--primary); box-shadow:0 0 15px rgba(0,0,0,0.5);"></button>
                 </div>
             </div>
         </div>
     </div>
 
     <script src="bridge.js"></script>
-    <script src="app.js?v=18"></script>
+    <script src="app.js?v=19"></script>
 </body>
 </html>
