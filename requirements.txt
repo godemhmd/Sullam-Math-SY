@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+sympy
+google-genai
+openai
+python-dotenv
+python-multipart
+pillow
