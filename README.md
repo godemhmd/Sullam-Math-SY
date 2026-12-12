@@ -26,7 +26,7 @@
 
 1. **استنساخ المستودع:**
    ```bash
-   git clone https://github.com/godemhmd/Sullam-Math-SY.git/godemhmd/Sullam-Math-SY.git
+   git clone https://github.com/godemhmd/Sullam-Math-SY.git
    cd Sullam-Math-SY
    ```
 
