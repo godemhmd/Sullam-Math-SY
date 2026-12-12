@@ -148,7 +148,7 @@
         return parseAiText(aiMsg, problemText, `سيرفر ${provider.toUpperCase()}`);
     }
 
-    // New: Test connection with providers
+    // New: Test connection with providers using chat completions (matching backend)
     async function testProviderConnection(provider, apiKey, modelName, ollamaUrl = "") {
         if (provider === "demo") return "✅ الوضع المحلي يعمل بنجاح بدون إنترنت!";
         
@@ -168,28 +168,55 @@
         }
 
         if (provider === "gemini") {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`;
-            const res = await originalFetch(url);
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.error?.message || "كود التفعيل غير صالح لـ Gemini");
-            return "✅ تم التحقق من كود Gemini بنجاح!";
+            const activeModel = modelName || 'gemini-1.5-flash';
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${apiKey}`;
+            try {
+                const res = await originalFetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: "Say OK" }] }] })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error?.message || "كود التفعيل غير صالح لـ Gemini");
+                return `✅ تم الاتصال بنجاح مع Google Gemini (${activeModel})!`;
+            } catch(e) {
+                throw new Error(e.message.includes("Failed to fetch") ? "فشل الاتصال بالسيرفر، تأكد من توفر الإنترنت." : e.message);
+            }
         }
 
-        let endpoint = "";
-        if (provider === "github") endpoint = "https://models.inference.ai.azure.com/models";
-        else if (provider === "groq") endpoint = "https://api.groq.com/openai/v1/models";
-        else if (provider === "openrouter") endpoint = "https://openrouter.ai/api/v1/models";
-        else if (provider === "deepseek") endpoint = "https://api.deepseek.com/models";
-        else if (provider === "openai") endpoint = "https://api.openai.com/v1/models";
-        else throw new Error("المزود غير مدعوم حالياً في اختبار الاتصال.");
+        let endpoint = "https://api.openai.com/v1/chat/completions";
+        let defaultModel = modelName || "gpt-4o-mini";
+
+        if (provider === "github") {
+            endpoint = "https://models.inference.ai.azure.com/chat/completions";
+            defaultModel = modelName || "openai/gpt-4o-mini";
+        } else if (provider === "groq") {
+            endpoint = "https://api.groq.com/openai/v1/chat/completions";
+            defaultModel = modelName || "llama-3.3-70b-versatile";
+        } else if (provider === "openrouter") {
+            endpoint = "https://openrouter.ai/api/v1/chat/completions";
+            defaultModel = modelName || "deepseek/deepseek-r1:free";
+        } else if (provider === "deepseek") {
+            endpoint = "https://api.deepseek.com/chat/completions";
+            defaultModel = modelName || "deepseek-reasoner";
+        }
 
         try {
             const res = await originalFetch(endpoint, {
-                headers: { "Authorization": `Bearer ${apiKey}` }
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${apiKey}`
+                },
+                body: JSON.stringify({
+                    model: defaultModel,
+                    messages: [{ role: "user", content: "Say OK" }],
+                    max_tokens: 5
+                })
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data.error?.message || `كود التفعيل غير صالح لـ ${provider.toUpperCase()}`);
-            return `✅ تم التحقق من كود ${provider.toUpperCase()} بنجاح!`;
+            return `✅ تم الاتصال بنجاح مع ${provider.toUpperCase()} (${defaultModel})!`;
         } catch(e) {
             if (e.message.includes("Failed to fetch")) {
                 throw new Error("فشل الاتصال بالسيرفر. تأكد من توفر الإنترنت أو إعدادات البروكسي.");
@@ -353,4 +380,93 @@
 
         return originalFetch(url, options);
     };
+
+    // --- Hardware Back Button Handler for Android (Capacitor / Browser) ---
+    (function initHardwareBackButton() {
+        let lastBackPress = 0;
+
+        function handleBackPress() {
+            const settingsModal = document.getElementById("settingsModal");
+            const notebookDrawer = document.getElementById("notebookDrawer");
+            const cameraModal = document.getElementById("cameraModal");
+            const solutionSection = document.getElementById("solutionSection");
+
+            // 1. Check modals and drawers
+            if (settingsModal && !settingsModal.classList.contains("hidden")) {
+                settingsModal.classList.add("hidden");
+                return;
+            }
+            if (notebookDrawer && !notebookDrawer.classList.contains("hidden")) {
+                notebookDrawer.classList.add("hidden");
+                return;
+            }
+            if (cameraModal && !cameraModal.classList.contains("hidden")) {
+                if (typeof window.stopCameraStream === 'function') {
+                    window.stopCameraStream();
+                } else {
+                    cameraModal.classList.add("hidden");
+                }
+                return;
+            }
+
+            // 2. Check solution section
+            if (solutionSection && !solutionSection.classList.contains("hidden")) {
+                solutionSection.classList.add("hidden");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                return;
+            }
+
+            // 3. Main screen - double press to exit
+            const now = Date.now();
+            if (now - lastBackPress < 2000) {
+                if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+                    window.Capacitor.Plugins.App.exitApp();
+                } else if (navigator.app && typeof navigator.app.exitApp === 'function') {
+                    navigator.app.exitApp();
+                } else {
+                    window.close();
+                }
+            } else {
+                lastBackPress = now;
+                showExitToast();
+            }
+        }
+
+        function showExitToast() {
+            let toast = document.getElementById("exitToast");
+            if (!toast) {
+                toast = document.createElement("div");
+                toast.id = "exitToast";
+                toast.style.cssText = "position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.85); color:#fff; padding:10px 20px; border-radius:20px; font-size:0.9rem; z-index:99999; font-family:Cairo,sans-serif; box-shadow:0 4px 12px rgba(0,0,0,0.3); transition:opacity 0.3s ease;";
+                toast.textContent = "اضغط مرة أخرى للخروج من التطبيق";
+                document.body.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = "0";
+                    setTimeout(() => toast.remove(), 300);
+                }, 2000);
+            }
+        }
+
+        // Capacitor app backButton listener
+        if (window.Capacitor) {
+            window.addEventListener('DOMContentLoaded', () => {
+                if (window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+                    window.Capacitor.Plugins.App.addListener('backButton', () => {
+                        handleBackPress();
+                    });
+                }
+            });
+        }
+
+        // Browser history popstate handler
+        window.addEventListener('popstate', (e) => {
+            e.preventDefault();
+            handleBackPress();
+            try { history.pushState(null, '', window.location.href); } catch(err) {}
+        });
+
+        try {
+            history.pushState(null, '', window.location.href);
+        } catch(e) {}
+    })();
 })();

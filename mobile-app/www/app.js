@@ -298,6 +298,7 @@ function stopCameraStream() {
     }
     cameraModal.classList.add("hidden");
 }
+window.stopCameraStream = stopCameraStream;
 
 openCameraBtn.addEventListener("click", async () => {
     try {
