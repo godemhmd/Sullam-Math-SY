@@ -130,71 +130,26 @@ solveBtn.addEventListener("click", async () => {
     }
 });
 
-function renderMathSafe() {
-    formatFallbackMath();
-    if (window.renderMathInElement) {
-        try {
-            renderMathInElement(document.getElementById("solutionCard"), {
-                delimiters: [
-                    {left: "$$", right: "$$", display: true},
-                    {left: "$", right: "$", display: false},
-                    {left: "\\(", right: "\\)", display: false},
-                    {left: "\\[", right: "\\]", display: true}
-                ],
-                throwOnError: false
-            });
-        } catch (e) {}
-    }
-}
-
-function formatFallbackMath() {
-    document.querySelectorAll(".a4-flow-math, .final-math, .problem-display, .practice-box").forEach(el => {
-        let s = el.innerHTML;
-        const fracBox = (num, den) => `<span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 5px;line-height:1.15;font-size:0.95em;"><span style="border-bottom:1.5px solid currentColor;padding:0 5px;">${num.trim()}</span><span style="padding:0 5px;">${den.trim()}</span></span>`;
-
-        s = s.replace(/\$\$|\$/g, "")
-             .replace(/\\n|\n/g, "<br>")
-             .replace(/\\?text\{([^{}]+)\}/g, '<span dir="rtl" style="font-family:Cairo,sans-serif;font-weight:700;">$1</span>')
-             // 1. تحويل كسور LaTeX: rac{البسط}{المقام}
-             .replace(/\\?frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, a, b) => fracBox(a, b))
-             .replace(/\\?frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, a, b) => fracBox(a, b))
-             // 2. تحويل كسور الأقواس المائلة: (بسط) / (مقام)
-             .replace(/\(([^()]+)\)\s*\/\s*\(([^()]+)\)/g, (_, a, b) => fracBox(a, b))
-             // 3. تحويل الكسور البسيطة المائلة مثل: x / 3 أو 11 / 13 أو 32 / 8
-             .replace(/\b([a-zA-Z0-9ء-ي]+)\s*\/\s*([a-zA-Z0-9ء-ي]+)\b/g, (_, a, b) => fracBox(a, b))
-             .replace(/\\?sqrt\{([^{}]+)\}/g, "√($1)")
-             .replace(/\\?infty/g, "∞")
-             .replace(/\\?mathbb\{N\}/g, "ℕ")
-             .replace(/\\?mathbb\{R\}/g, "ℝ")
-             .replace(/\\?in(?![a-zA-Z])/g, "∈")
-             .replace(/\\?lim_\{([^{}]+)\}/g, "lim<sub>$1</sub> ")
-             .replace(/\\?to(?![a-zA-Z])/g, "→")
-             .replace(/\\?implies|\\?Rightarrow|\\?Longrightarrow/g, " ⇒ ")
-             .replace(/\\?leq|\\?le(?![a-zA-Z])/g, " ≤ ")
-             .replace(/\\?geq|\\?ge(?![a-zA-Z])/g, " ≥ ")
-             .replace(/\\?neq/g, " ≠ ")
-             .replace(/\\?div/g, " ÷ ")
-             .replace(/\\?times|\\?cdot/g, " × ")
-             .replace(/\\?quad/g, " &nbsp;&nbsp; ")
-             .replace(/\\?left\(|\\?right\)/g, "")
-             .replace(/\\\\/g, "<br>");
-        el.innerHTML = s;
-    });
+function formatMathTextSafe(rawText) {
+    return renderBookFractions(rawText);
 }
 
 function renderMathSafe() {
     formatFallbackMath();
     if (window.renderMathInElement) {
         try {
-            renderMathInElement(document.getElementById("solutionCard"), {
-                delimiters: [
-                    {left: "$$", right: "$$", display: true},
-                    {left: "$", right: "$", display: false},
-                    {left: "\\(", right: "\\)", display: false},
-                    {left: "\\[", right: "\\]", display: true}
-                ],
-                throwOnError: false
-            });
+            const card = document.getElementById("solutionSection");
+            if (card) {
+                renderMathInElement(card, {
+                    delimiters: [
+                        {left: "$$", right: "$$", display: true},
+                        {left: "$", right: "$", display: false},
+                        {left: "\\(", right: "\\)", display: false},
+                        {left: "\\[", right: "\\]", display: true}
+                    ],
+                    throwOnError: false
+                });
+            }
         } catch (e) {}
     }
 }
@@ -235,8 +190,8 @@ function renderSolution(data) {
     currentSolutionData = data;
     stepByStepMode = false;
     revealedCount = data.steps ? data.steps.length : 0;
-    revealNextBtn.classList.add("hidden");
-    engineBadge.textContent = data.source === "sympy" ? "محرك الحساب الدقيق (SymPy)" : "المعلم الذكي للمنهاج السوري (Gemini)";
+    if (revealNextBtn) revealNextBtn.classList.add("hidden");
+    engineBadge.textContent = data.source === "sympy" ? "محرك الحساب الدقيق (SymPy)" : (data.source || "المعلم الذكي للمنهاج السوري");
     problemDisplay.innerHTML = `<strong>المسألة:</strong> $$${data.problem_latex}$$`;
     stepsContainer.innerHTML = "";
     (data.steps || []).forEach((step, idx) => {
@@ -255,6 +210,8 @@ function renderSolution(data) {
     solutionSection.classList.remove("hidden");
     renderMathSafe();
 }
+
+if (revealNextBtn) revealNextBtn.classList.add("hidden");
 
 stepModeBtn.addEventListener("click", () => {
     const items = stepsContainer.querySelectorAll(".step-item");
@@ -467,20 +424,24 @@ document.querySelectorAll(".m-tab").forEach(tab => {
 function updateProviderUI(selectedModel = "") {
     const p = aiProviderSelect.value;
     if (p === "demo") {
-        apiKeySection.classList.add("hidden");
-        ollamaSection.classList.add("hidden");
-        modelSelectSection.classList.add("hidden");
+        if (apiKeySection) apiKeySection.classList.add("hidden");
+        if (ollamaSection) ollamaSection.classList.add("hidden");
+        if (modelSelectSection) modelSelectSection.classList.add("hidden");
         return;
     }
     const info = PROVIDER_MODELS[p];
-    apiKeySection.classList.toggle("hidden", !info.needsKey);
-    ollamaSection.classList.toggle("hidden", p !== "ollama");
-    modelSelectSection.classList.remove("hidden");
-    providerHint.textContent = info.hint;
+    if (!info) return;
 
-    universalModelSelect.innerHTML = info.models.map(m => `<option value="${m.id}">${m.label}</option>`).join("");
-    if (selectedModel && info.models.some(m => m.id === selectedModel)) {
-        universalModelSelect.value = selectedModel;
+    if (apiKeySection) apiKeySection.classList.toggle("hidden", !info.needsKey);
+    if (ollamaSection) ollamaSection.classList.toggle("hidden", p !== "ollama");
+    if (modelSelectSection) modelSelectSection.classList.remove("hidden");
+    if (providerHint) providerHint.textContent = info.hint;
+
+    if (universalModelSelect) {
+        universalModelSelect.innerHTML = info.models.map(m => `<option value="${m.id}">${m.label}</option>`).join("");
+        if (selectedModel && info.models.some(m => m.id === selectedModel)) {
+            universalModelSelect.value = selectedModel;
+        }
     }
 }
 
@@ -490,24 +451,26 @@ settingsBtn.addEventListener("click", async () => {
     try {
         const res = await fetch("/api/settings");
         const cfg = await res.json();
-        aiProviderSelect.value = cfg.provider || "demo";
-        ollamaUrlInput.value = cfg.ollama_url || "http://127.0.0";
-        document.getElementById("proxyUrlInput").value = cfg.proxy_url || "";
-        document.getElementById("keyStatusBadge").textContent = cfg.has_key ? "(مفتاح محفوظ ✅)" : "(غير مُدخل)";
+        if (aiProviderSelect) aiProviderSelect.value = cfg.provider || "demo";
+        if (ollamaUrlInput) ollamaUrlInput.value = cfg.ollama_url || "http://127.0.0.1:11434";
+        const proxyEl = document.getElementById("proxyUrlInput");
+        if (proxyEl) proxyEl.value = cfg.proxy_url || "";
+        const badge = document.getElementById("keyStatusBadge");
+        if (badge) badge.textContent = cfg.has_key ? "(مفتاح محفوظ ✅)" : "(غير مُدخل)";
         updateProviderUI(cfg.model_name);
     } catch (e) {}
-    settingsModal.classList.remove("hidden");
+    if (settingsModal) settingsModal.classList.remove("hidden");
 });
 
-closeSettingsBtn.addEventListener("click", () => settingsModal.classList.add("hidden"));
+closeSettingsBtn.addEventListener("click", () => { if (settingsModal) settingsModal.classList.add("hidden"); });
 
 saveSettingsBtn.addEventListener("click", async () => {
     const payload = {
         provider: aiProviderSelect.value,
-        api_key: universalKeyInput.value,
-        model_name: universalModelSelect.value || "",
-        ollama_url: ollamaUrlInput.value,
-        proxy_url: document.getElementById("proxyUrlInput").value
+        api_key: universalKeyInput ? universalKeyInput.value : "",
+        model_name: universalModelSelect ? universalModelSelect.value : "",
+        ollama_url: ollamaUrlInput ? ollamaUrlInput.value : "",
+        proxy_url: document.getElementById("proxyUrlInput") ? document.getElementById("proxyUrlInput").value : ""
     };
     const res = await fetch("/api/settings", {
         method: "POST",
@@ -516,8 +479,8 @@ saveSettingsBtn.addEventListener("click", async () => {
     });
     if (res.ok) {
         alert("✅ تم حفظ الإعدادات وتطبيقها بنجاح!");
-        universalKeyInput.value = "";
-        settingsModal.classList.add("hidden");
+        if (universalKeyInput) universalKeyInput.value = "";
+        if (settingsModal) settingsModal.classList.add("hidden");
     }
 });
 
@@ -619,78 +582,8 @@ toggleVpnBtn.addEventListener("click", async () => {
 
 
 // معاينة حية للكسور (بسط فوق مقام) أثناء الكتابة في مربع الإدخال
-const livePreviewEl = document.getElementById("liveMathPreview");
 function updateLivePreview() {
-    if (!livePreviewEl || !problemInput) return;
-    const val = problemInput.value.trim();
-    if (!val) {
-        livePreviewEl.style.display = "none";
-        return;
-    }
-    livePreviewEl.style.display = "block";
-    livePreviewEl.innerHTML = formatMathTextSafe(val);
-}
-if (problemInput) {
-    problemInput.addEventListener("input", updateLivePreview);
-}
-document.querySelectorAll(".sym-btn").forEach(btn => {
-    btn.addEventListener("click", () => setTimeout(updateLivePreview, 20));
-});
-
-
-// ربط المحرر البصري MathLive بلوحة المفاتيح وحل المسائل
-const mathEditor = document.getElementById("mathEditor");
-if (mathEditor) {
-    // مزامنة القيمة الرياضية تلقائياً مع حقل الإرسال
-    mathEditor.addEventListener("input", () => {
-        if (problemInput) problemInput.value = mathEditor.getValue("latex");
-    });
-
-    // تعديل سلوك أزرار الرموز لتدرج كسوراً وجذوراً بصرية حقيقية داخل المحرر
-    document.querySelectorAll(".sym-btn").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            const ins = btn.getAttribute("data-insert") || btn.textContent.trim();
-            if (ins.includes("/") || btn.textContent.includes("بسط")) {
-                mathEditor.executeCommand(["insert", "\\frac{#@}{#?}"]);
-            } else if (ins.includes("sqrt") || btn.textContent.includes("√")) {
-                mathEditor.executeCommand(["insert", "\\sqrt{#@}"]);
-            } else if (ins.includes("^2")) {
-                mathEditor.executeCommand(["insert", "#@^2"]);
-            } else if (ins.includes("^")) {
-                mathEditor.executeCommand(["insert", "#@^{#?}"]);
-            } else {
-                mathEditor.executeCommand(["insert", ins]);
-            }
-            mathEditor.focus();
-            if (problemInput) problemInput.value = mathEditor.getValue("latex");
-        }, true);
-    });
-}
-
-
-// تشغيل مكتبة KaTeX المحلية لرسم الكسور الأفقية كالكتاب
-function renderAllMath() {
-    if (window.renderMathInElement) {
-        renderMathInElement(document.body, {
-            delimiters: [
-                {left: "$$", right: "$$", display: true},
-                {left: "$", right: "$", display: false},
-                {left: "\\(", right: "\\)", display: false},
-                {left: "\\[", right: "\\]", display: true}
-            ],
-            throwOnError: false
-        });
-    }
-}
-const obs = new MutationObserver(() => renderAllMath());
-obs.observe(document.body, { childList: true, subtree: true });
-
-
-// شريط المعاينة الفورية للكسور (³⁄₃) أثناء الكتابة بدون أي مكتبات خارجية
-const liveBox = document.getElementById("liveMathPreview");
-function syncLivePreview() {
+    const liveBox = document.getElementById("liveMathPreview");
     if (!liveBox || !problemInput) return;
     const txt = problemInput.value.trim();
     if (!txt) {
@@ -698,13 +591,13 @@ function syncLivePreview() {
         return;
     }
     liveBox.style.display = "block";
-    liveBox.innerHTML = formatMathTextSafe(txt);
+    liveBox.innerHTML = renderBookFractions(txt);
 }
 if (problemInput) {
-    problemInput.addEventListener("input", syncLivePreview);
+    problemInput.addEventListener("input", updateLivePreview);
 }
-document.querySelectorAll(".sym-btn").forEach(b => {
-    b.addEventListener("click", () => setTimeout(syncLivePreview, 25));
+document.querySelectorAll(".sym-btn").forEach(btn => {
+    btn.addEventListener("click", () => setTimeout(updateLivePreview, 25));
 });
 
 
@@ -743,7 +636,7 @@ function renderBookFractions(rawText) {
 (function initLiveFracSystem() {
     const inp = document.getElementById("problemInput");
     const bar = document.getElementById("liveFracBar");
-    const solArea = document.getElementById("solutionCard");
+    const solArea = document.getElementById("solutionSection");
 
     function updateBar() {
         if (!inp || !bar) return;
@@ -783,7 +676,7 @@ function renderBookFractions(rawText) {
 document.getElementById("clearAllBtn")?.addEventListener("click", () => {
     const inp = document.getElementById("problemInput");
     const bar = document.getElementById("liveFracBar");
-    const sol = document.getElementById("solutionCard");
+    const sol = document.getElementById("solutionSection");
     if (inp) { inp.value = ""; inp.focus(); }
     if (bar) { bar.style.display = "none"; bar.innerHTML = ""; }
     if (sol) { sol.classList.add("hidden"); }

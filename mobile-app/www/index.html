@@ -206,13 +206,14 @@
                     <span id="engineBadge" class="badge">محرك الحساب الدقيق</span>
                 </div>
                 <div class="solution-actions">
-                    <button type="button" id="stepModeBtn" class="btn-outline" title="وضع الكشف التدريجي">👁️ تدريجي</button>
-                    <button type="button" id="saveSolutionBtn" class="btn-success" title="حفظ في دفتري">⭐ حفظ</button>
-                </div>
+                <button type="button" id="stepModeBtn" class="btn-outline" title="وضع الكشف التدريجي">👁️ تدريجي</button>
+                <button type="button" id="revealNextBtn" class="btn-primary hidden" style="padding:0.3rem 0.7rem; font-size:0.86rem;">➕ الخطوة التالية</button>
+                <button type="button" id="saveSolutionBtn" class="btn-success" title="حفظ في دفتري">⭐ حفظ</button>
             </div>
+        </div>
 
-            <div id="problemDisplay" class="problem-display"></div>
-            <div id="stepsContainer" class="steps-list"></div>
+        <div id="problemDisplay" class="problem-display"></div>
+        <div id="stepsContainer" class="steps-list"></div>
 
             <div class="final-box">
                 <span class="final-label">النتيجة النهائية:</span>
@@ -271,12 +272,36 @@
                         <option value="gemini">السيرفر 1 Gemini (Google AI Studio)</option>
                         <option value="github">السيرفر 2 GPT-4o (GitHub Models)</option>
                         <option value="groq">السيرفر 3 Groq (السرعة الفائقة Llama/Qwen)</option>
+                        <option value="openrouter">السيرفر 4 OpenRouter (DeepSeek/Claude)</option>
+                        <option value="ollama">السيرفر 5 Ollama (محلي بدون إنترنت)</option>
+                        <option value="openai">السيرفر 6 ChatGPT (OpenAI)</option>
+                        <option value="deepseek">السيرفر 7 DeepSeek (المتخصص)</option>
                     </select>
 
                     <div id="apiKeySection" class="provider-box hidden">
                         <label class="field-label" id="keyFieldLabel">كود التفعيل / مفتاح الربط (API Key): <span id="keyStatusBadge" class="status-tag"></span></label>
                         <input type="password" id="universalKeyInput" placeholder="أدخل كود التفعيل هنا..." class="full-input">
                         <small id="providerHint" style="display:block; margin-top:0.35rem; color:var(--text-muted);"></small>
+                    </div>
+
+                    <div id="ollamaSection" class="provider-box hidden">
+                        <label class="field-label">رابط خادم Ollama المحلي:</label>
+                        <input type="text" id="ollamaUrlInput" placeholder="http://127.0.0.1:11434" class="full-input">
+                    </div>
+
+                    <div id="modelSelectSection" class="provider-box hidden">
+                        <label class="field-label">اختر نموذج الذكاء الاصطناعي المحدد:</label>
+                        <select id="universalModelSelect" class="full-select"></select>
+                    </div>
+
+                    <div class="provider-box">
+                        <label class="field-label">إعدادات البروكسي (للمناطق المحجوبة):</label>
+                        <input type="text" id="proxyUrlInput" placeholder="مثال: socks5h://127.0.0.1:9050" class="full-input">
+                        
+                        <div style="margin-top:0.8rem; display:flex; justify-content:space-between; align-items:center;">
+                            <span id="vpnStatusText" style="font-size:0.85rem; font-weight:700;">الحالة: غير متوفر في هذه النسخة</span>
+                            <button type="button" id="toggleVpnBtn" class="btn-outline" style="padding:0.3rem 0.6rem; font-size:0.8rem;">تفعيل VPN</button>
+                        </div>
                     </div>
 
                     <!-- أزرار واتساب لطلب كود التفعيل لكل سيرفر -->
@@ -330,6 +355,23 @@
                             💬 تواصل مع المطور Ali Ibrahem عبر واتساب
                         </a>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الكاميرا المباشرة -->
+    <div id="cameraModal" class="modal-overlay hidden">
+        <div class="modal-box" style="width:640px;">
+            <div class="modal-header">
+                <h3>📷 التقاط مسألة رياضية بالكاميرا</h3>
+                <button type="button" id="closeCameraBtn" class="btn-icon">✖</button>
+            </div>
+            <div class="modal-body" style="padding:0; position:relative; background:#000; display:flex; align-items:center; justify-content:center; overflow:hidden; aspect-ratio:4/3;">
+                <video id="cameraVideo" autoplay playsinline style="width:100%; height:100%; object-fit:cover;"></video>
+                <canvas id="cameraCanvas" style="display:none;"></canvas>
+                <div style="position:absolute; bottom:1.5rem; left:0; right:0; display:flex; justify-content:center;">
+                    <button type="button" id="capturePhotoBtn" style="width:64px; height:64px; border-radius:50%; border:5px solid #fff; background:var(--primary); box-shadow:0 0 15px rgba(0,0,0,0.5);"></button>
                 </div>
             </div>
         </div>

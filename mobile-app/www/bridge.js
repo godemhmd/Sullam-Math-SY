@@ -31,39 +31,50 @@
     // Local math solver for basic arithmetic, fractions, and linear equations
     function solveLocally(problemText, grade, subject) {
         let text = problemText.trim();
-        // Basic fraction arithmetic or equation parsing
-        if (text.includes("=") || text.includes("+") || text.includes("-") || text.includes("*") || text.includes("/")) {
+        
+        // Simple evaluation attempt
+        let result = null;
+        try {
+            // Clean common math notation for JS eval
+            let evalExpr = text.replace(/×/g, "*").replace(/÷/g, "/").replace(/\^/g, "**");
+            // Only allow safe characters
+            if (/^[0-9+\-*/().\s**]+$/.test(evalExpr)) {
+                result = eval(evalExpr);
+            }
+        } catch(e) {}
+
+        if (text.includes("=") || text.includes("+") || text.includes("-") || text.includes("*") || text.includes("/") || result !== null) {
             return {
                 problem_latex: text,
-                source: "محرك الحساب المحلي الدقيق",
+                source: "محرك الحساب المحلي",
                 steps: [
                     {
-                        title: "الخطوة الأولى: تحليل المعطيات",
-                        reason: "تم استقبال التعبير الرياضي ومعالجته وفق قواعد المنهاج السوري.",
-                        math: `\\text{المقدار: } ${text}`,
-                        tip: "تأكد من كتابة العمليات والأقواس بشكل صحيح."
+                        title: "تحليل العملية الحسابية",
+                        reason: "تم استقبال التعبير الرياضي ومعالجته محلياً.",
+                        math: text,
+                        tip: "للحصول على شرح مفصل، قم بتفعيل سيرفر ذكي."
                     },
                     {
-                        title: "الخطوة الثانية: تنفيذ العمليات الحسابية أو الجبرية",
-                        reason: "تطبيق قواعد الأولوية والتبسيط الرياضي المعتمدة في الكتاب المدرسي.",
-                        math: `${text} = \\text{الناتج المحسوب محلياً}`,
-                        tip: "للحصول على الشرح المفصل للمسائل الكلامية، قم بتفعيل أحد السيرفرات الذكية في الإعدادات."
+                        title: "النتيجة",
+                        reason: "تم حساب القيمة المباشرة للتعبير.",
+                        math: result !== null ? `${text} = ${result}` : text,
+                        tip: "تأكد من صحة الرموز الرياضية المدخلة."
                     }
                 ],
-                final_answer: text,
-                practice_problem: "تمرين مشابه: بسط العبارة أو أوجد قيمة المقدار السابق."
+                final_answer: result !== null ? String(result) : text,
+                practice_problem: ""
             };
         }
         return null;
     }
 
     // Direct AI call from mobile client if key is provided
-    async function solveWithRemoteAI(problemText, provider, apiKey, modelName) {
+    async function solveWithRemoteAI(problemText, provider, apiKey, modelName, proxyUrl = "") {
         if (!apiKey || apiKey.trim() === "") {
             throw new Error("يرجى إدخال كود التفعيل الخاص بالسيرفر من نافذة الإعدادات.");
         }
 
-        const systemPrompt = "أنت أستاذ رياضيات سوري خبير. اشرح حل المسألة بالتفصيل خطوة بخطوة وفق سلم التصحيح الوزاري السوري بصيغة JSON.";
+        const systemPrompt = "أنت أستاذ رياضيات سوري خبير. اشرح حل المسألة بالتفصيل خطوة بخطوة وفق سلم التصحيح الوزاري السوري بصيغة JSON. يجب أن يحتوي الرد على حقل 'steps' وهو قائمة من الكائنات التي تحتوي 'title' و 'reason' و 'math' و 'tip'.";
 
         if (provider === "gemini") {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName || 'gemini-1.5-flash'}:generateContent?key=${apiKey}`;
@@ -77,40 +88,65 @@
             const data = await res.json();
             if (!res.ok) throw new Error(data.error?.message || "فشل الاتصال بـ Gemini");
             const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "تم الحل";
-            return parseAiText(text, problemText, "السيرفر 1 Gemini");
+            return parseAiText(text, problemText, "سيرفر Gemini");
         }
 
-        if (provider === "github" || provider === "groq" || provider === "openai") {
-            let endpoint = "https://api.openai.com/v1/chat/completions";
-            let defaultModel = "gpt-4o-mini";
-            if (provider === "github") {
-                endpoint = "https://models.inference.ai.azure.com/chat/completions";
-                defaultModel = modelName || "openai/gpt-4o-mini";
-            } else if (provider === "groq") {
-                endpoint = "https://api.groq.com/openai/v1/chat/completions";
-                defaultModel = modelName || "llama-3.3-70b-versatile";
-            }
-
-            const res = await originalFetch(endpoint, {
+        if (provider === "ollama") {
+            const baseUrl = localStorage.getItem("ollama_url") || "http://127.0.0.1:11434";
+            const res = await originalFetch(`${baseUrl}/api/chat`, {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${apiKey}`
-                },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    model: defaultModel,
+                    model: modelName || "qwen2.5-math:7b",
                     messages: [
                         { role: "system", content: systemPrompt },
-                        { role: "user", content: `حل المسألة التالية:\n${problemText}` }
+                        { role: "user", content: problemText }
                     ],
-                    temperature: 0.2
+                    stream: false
                 })
             });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error?.message || "فشل الاتصال بالسيرفر الخارجي");
-            const text = data.choices?.[0]?.message?.content || "تم الحل";
-            return parseAiText(text, problemText, `السيرفر (${provider.toUpperCase()})`);
+            if (!res.ok) throw new Error("فشل الاتصال بـ Ollama المحلي");
+            return parseAiText(data.message.content, problemText, "سيرفر Ollama المحلي");
         }
+
+        // Standard OpenAI-compatible providers
+        let endpoint = "https://api.openai.com/v1/chat/completions";
+        let defaultModel = modelName || "gpt-4o-mini";
+        
+        if (provider === "github") {
+            endpoint = "https://models.inference.ai.azure.com/chat/completions";
+        } else if (provider === "groq") {
+            endpoint = "https://api.groq.com/openai/v1/chat/completions";
+            defaultModel = modelName || "llama-3.3-70b-versatile";
+        } else if (provider === "openrouter") {
+            endpoint = "https://openrouter.ai/api/v1/chat/completions";
+            defaultModel = modelName || "deepseek/deepseek-r1:free";
+        } else if (provider === "deepseek") {
+            endpoint = "https://api.deepseek.com/chat/completions";
+            defaultModel = modelName || "deepseek-reasoner";
+        }
+
+        const res = await originalFetch(endpoint, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+                model: defaultModel,
+                messages: [
+                    { role: "system", content: systemPrompt },
+                    { role: "user", content: problemText }
+                ],
+                temperature: 0.1
+            })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || `فشل الاتصال بـ ${provider}`);
+        const aiMsg = data.choices?.[0]?.message?.content || "تم الحل";
+        return parseAiText(aiMsg, problemText, `سيرفر ${provider.toUpperCase()}`);
+    }
 
         throw new Error("المزود غير مدعوم");
     }
@@ -159,6 +195,8 @@
                     provider: cfg.provider || "demo",
                     has_key: Boolean(cfg.api_key),
                     model_name: cfg.model_name || "gemini-1.5-flash",
+                    ollama_url: cfg.ollama_url || "http://127.0.0.1:11434",
+                    proxy_url: cfg.proxy_url || "",
                     version: "v1.0.0 (نسخة الهاتف المستقلة)"
                 }), {
                     status: 200,
