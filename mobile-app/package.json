@@ -1,0 +1,16 @@
+{
+  "name": "sullam-math-sy-mobile",
+  "version": "1.0.0",
+  "description": "سُلَّم - حلول رياضيات المنهاج السوري (تطبيق الهاتف)",
+  "main": "index.js",
+  "scripts": {
+    "build": "echo 'Building mobile app'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
