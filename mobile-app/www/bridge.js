@@ -148,7 +148,54 @@
         return parseAiText(aiMsg, problemText, `سيرفر ${provider.toUpperCase()}`);
     }
 
-        throw new Error("المزود غير مدعوم");
+    // New: Test connection with providers
+    async function testProviderConnection(provider, apiKey, modelName, ollamaUrl = "") {
+        if (provider === "demo") return "✅ الوضع المحلي يعمل بنجاح بدون إنترنت!";
+        
+        if (provider === "ollama") {
+            const baseUrl = ollamaUrl || "http://127.0.0.1:11434";
+            try {
+                const res = await originalFetch(`${baseUrl}/api/tags`);
+                if (!res.ok) throw new Error();
+                return "✅ تم الاتصال بـ Ollama المحلي بنجاح!";
+            } catch(e) {
+                throw new Error("تعذر الاتصال بـ Ollama المحلي. تأكد من تشغيل برنامج Ollama.");
+            }
+        }
+
+        if (!apiKey || apiKey.trim() === "") {
+            throw new Error("يرجى إدخال كود التفعيل (API Key) أولاً.");
+        }
+
+        if (provider === "gemini") {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`;
+            const res = await originalFetch(url);
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error?.message || "كود التفعيل غير صالح لـ Gemini");
+            return "✅ تم التحقق من كود Gemini بنجاح!";
+        }
+
+        let endpoint = "";
+        if (provider === "github") endpoint = "https://models.inference.ai.azure.com/models";
+        else if (provider === "groq") endpoint = "https://api.groq.com/openai/v1/models";
+        else if (provider === "openrouter") endpoint = "https://openrouter.ai/api/v1/models";
+        else if (provider === "deepseek") endpoint = "https://api.deepseek.com/models";
+        else if (provider === "openai") endpoint = "https://api.openai.com/v1/models";
+        else throw new Error("المزود غير مدعوم حالياً في اختبار الاتصال.");
+
+        try {
+            const res = await originalFetch(endpoint, {
+                headers: { "Authorization": `Bearer ${apiKey}` }
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error?.message || `كود التفعيل غير صالح لـ ${provider.toUpperCase()}`);
+            return `✅ تم التحقق من كود ${provider.toUpperCase()} بنجاح!`;
+        } catch(e) {
+            if (e.message.includes("Failed to fetch")) {
+                throw new Error("فشل الاتصال بالسيرفر. تأكد من توفر الإنترنت أو إعدادات البروكسي.");
+            }
+            throw e;
+        }
     }
 
     function parseAiText(rawText, problemText, sourceName) {
@@ -214,16 +261,19 @@
                 const cfg = getStoredSettings();
                 const provider = payload.provider || cfg.provider || "demo";
                 const apiKey = payload.api_key || cfg.api_key;
+                const modelName = payload.model_name || cfg.model_name;
+                const ollamaUrl = payload.ollama_url || cfg.ollama_url;
 
-                if (provider === "demo") {
-                    return new Response(JSON.stringify({ status: "success", message: "✅ الوضع المحلي يعمل بنجاح بدون إنترنت!" }), { status: 200, headers: { "Content-Type": "application/json" } });
-                }
-                if (!apiKey) {
-                    return new Response(JSON.stringify({ detail: "❌ يرجى إدخال كود التفعيل أولاً." }), { status: 400, headers: { "Content-Type": "application/json" } });
-                }
-                return new Response(JSON.stringify({ status: "success", message: `✅ تم الاتصال بنجاح مع السيرفر (${provider.toUpperCase()})!` }), { status: 200, headers: { "Content-Type": "application/json" } });
+                const msg = await testProviderConnection(provider, apiKey, modelName, ollamaUrl);
+                return new Response(JSON.stringify({ status: "success", message: msg }), { 
+                    status: 200, 
+                    headers: { "Content-Type": "application/json" } 
+                });
             } catch(e) {
-                return new Response(JSON.stringify({ detail: `❌ فشل الاتصال: ${e.message}` }), { status: 400, headers: { "Content-Type": "application/json" } });
+                return new Response(JSON.stringify({ detail: e.message }), { 
+                    status: 400, 
+                    headers: { "Content-Type": "application/json" } 
+                });
             }
         }
 
@@ -285,6 +335,20 @@
             } catch(err) {
                 return new Response(JSON.stringify({ detail: err.message }), { status: 400, headers: { "Content-Type": "application/json" } });
             }
+        }
+
+        if (urlStr.includes("/api/vpn/status")) {
+            return new Response(JSON.stringify({ active: false, message: "VPN غير مدعوم في نسخة الهاتف المستقلة" }), {
+                status: 200,
+                headers: { "Content-Type": "application/json" }
+            });
+        }
+
+        if (urlStr.includes("/api/vpn/toggle")) {
+            return new Response(JSON.stringify({ active: false, message: "عذراً، ميزة VPN غير متوفرة في تطبيق الهاتف المستقل (تعتمد على خادم بايثون الرئيسي)." }), {
+                status: 200,
+                headers: { "Content-Type": "application/json" }
+            });
         }
 
         return originalFetch(url, options);
