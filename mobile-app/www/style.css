@@ -616,7 +616,7 @@ button {
     display: block;
     font-size: 0.82rem;
     font-weight: 700;
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.25rem;
     color: var(--text-main);
 }
 .full-select, .full-input {
@@ -624,13 +624,13 @@ button {
     background: var(--bg-sub);
     color: var(--text-main);
     border: 1px solid var(--border-color);
-    padding: 0.45rem 0.65rem;
+    padding: 0.4rem 0.6rem;
     border-radius: 8px;
     font-size: 0.85rem;
 }
 .provider-box {
-    margin-top: 0.7rem;
-    padding: 0.75rem;
+    margin-top: 0.45rem;
+    padding: 0.6rem;
     background: var(--bg-sub);
     border: 1.5px dashed var(--primary);
     border-radius: 8px;
@@ -675,4 +675,42 @@ button {
 }
 .whatsapp-btn:hover {
     background: #1ebd5a;
+}
+
+/* شبكة طلب تفعيل السيرفرات (7 مربعات) */
+.activation-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+}
+.activation-item {
+    background: var(--bg-card);
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    padding: 0.4rem 0.2rem;
+    text-align: center;
+    text-decoration: none;
+    color: var(--primary);
+    font-size: 0.72rem;
+    font-weight: 800;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+    aspect-ratio: 1/1;
+}
+.activation-item:hover {
+    background: var(--primary);
+    color: #fff;
+}
+.activation-item span {
+    font-size: 0.65rem;
+    margin-top: 2px;
+}
+@media (max-width: 340px) {
+    .activation-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
 }

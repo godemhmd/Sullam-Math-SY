@@ -96,9 +96,9 @@
 
             <!-- لوحة المفاتيخ الرياضية المتسلسلة على الواجهة الرئيسية -->
             <div class="math-keyboard-sequential">
-                <div class="kb-group">
+                <div id="kb-algebra" class="kb-group hidden">
                     <div class="kb-group-title">1️⃣ الأساسيات والجبر والمعادلات</div>
-                    <div class="kb-grid active">
+                    <div class="kb-grid">
                         <button type="button" data-insert="x">x</button>
                         <button type="button" data-insert="y">y</button>
                         <button type="button" data-insert="^2">x²</button>
@@ -116,9 +116,9 @@
                     </div>
                 </div>
 
-                <div class="kb-group">
+                <div id="kb-functions" class="kb-group hidden">
                     <div class="kb-group-title">2️⃣ اللوغاريتم والدوال والمتراجحات</div>
-                    <div class="kb-grid active">
+                    <div class="kb-grid">
                         <button type="button" data-insert="ln()">ln(x)</button>
                         <button type="button" data-insert="log()">log(x)</button>
                         <button type="button" data-insert="e^">eˣ</button>
@@ -135,9 +135,9 @@
                     </div>
                 </div>
 
-                <div class="kb-group">
+                <div id="kb-analysis" class="kb-group hidden">
                     <div class="kb-group-title">3️⃣ النهايات والاشتقاق والتكامل والمتتاليات</div>
-                    <div class="kb-grid active">
+                    <div class="kb-grid">
                         <button type="button" data-insert="أوجد نهاية التابع f(x) = عندما x يسعى إلى ">lim</button>
                         <button type="button" data-insert="أوجد مشتق التابع f(x) = ">f'(x)</button>
                         <button type="button" data-insert="ادرس تغيرات التابع ونظم جدولاً بها: f(x) = ">جدول تغيرات</button>
@@ -150,9 +150,9 @@
                     </div>
                 </div>
 
-                <div class="kb-group">
+                <div id="kb-complex" class="kb-group hidden">
                     <div class="kb-group-title">4️⃣ الأعداد العقدية وتطبيقاتها</div>
-                    <div class="kb-grid active">
+                    <div class="kb-grid">
                         <button type="button" data-insert="i">i</button>
                         <button type="button" data-insert="z = ">z</button>
                         <button type="button" data-insert="مرافق العدد العقدي z ">z̄</button>
@@ -163,9 +163,9 @@
                     </div>
                 </div>
 
-                <div class="kb-group">
+                <div id="kb-probability" class="kb-group hidden">
                     <div class="kb-group-title">5️⃣ التحليل التوافقي والاحتمالات</div>
-                    <div class="kb-grid active">
+                    <div class="kb-grid">
                         <button type="button" data-insert="توافيق C(n, r) = ">Cₙʳ</button>
                         <button type="button" data-insert="تراتيب P(n, r) = ">Aₙʳ</button>
                         <button type="button" data-insert="!">n!</button>
@@ -175,9 +175,9 @@
                     </div>
                 </div>
 
-                <div class="kb-group">
+                <div id="kb-geometry" class="kb-group hidden">
                     <div class="kb-group-title">6️⃣ الهندسة التحليلية والأشعة في الفراغ</div>
-                    <div class="kb-grid active">
+                    <div class="kb-grid">
                         <button type="button" data-insert="الشعاع AB ">AB⃗</button>
                         <button type="button" data-insert="الجداء السلمي للشعاعين u و v ">u⃗·v⃗</button>
                         <button type="button" data-insert="معادلة المستوي (P): ">المستوي (P)</button>
@@ -190,6 +190,7 @@
                     </div>
                 </div>
             </div>
+
         </section>
 
         <!-- مؤشر التحميل -->
@@ -257,10 +258,11 @@
             </div>
 
             <div class="modal-tabs">
-                <button type="button" class="m-tab active" data-mtab="ai">🤖 السيرفرات</button>
-                <button type="button" class="m-tab" data-mtab="theme">🎨 المظهر</button>
-                <button type="button" class="m-tab" data-mtab="help">❓ المساعدة</button>
-                <button type="button" class="m-tab" data-mtab="about">ℹ️ حول</button>
+                <button type="button" class="m-tab active" data-mtab="ai" data-i18n="tab_servers">🤖 السيرفرات</button>
+                <button type="button" class="m-tab" data-mtab="theme" data-i18n="tab_theme">🎨 المظهر</button>
+                <button type="button" class="m-tab" data-mtab="language" data-i18n="tab_lang">🌐 اللغة</button>
+                <button type="button" class="m-tab" data-mtab="help" data-i18n="tab_help">❓ المساعدة</button>
+                <button type="button" class="m-tab" data-mtab="about" data-i18n="tab_about">ℹ️ حول</button>
             </div>
 
             <div class="modal-body">
@@ -268,14 +270,13 @@
                 <div class="m-pane active" id="mpane-ai">
                     <label class="field-label">اختر السيرفر الذكي للمسائل والصور:</label>
                     <select id="aiProviderSelect" class="full-select">
-                        <option value="demo">الوضع المحلي (بدون إنترنت)</option>
-                        <option value="gemini">السيرفر 1 Gemini (Google AI Studio)</option>
-                        <option value="github">السيرفر 2 GPT-4o (GitHub Models)</option>
-                        <option value="groq">السيرفر 3 Groq (السرعة الفائقة)</option>
-                        <option value="openrouter">السيرفر 4 OpenRouter (DeepSeek/Claude)</option>
-                        <option value="ollama">السيرفر 5 Ollama (محلي)</option>
-                        <option value="openai">السيرفر 6 ChatGPT (OpenAI)</option>
-                        <option value="deepseek">السيرفر 7 DeepSeek</option>
+                        <option value="gemini">1- سيرفر Gemine</option>
+                        <option value="github">2- سيرفر GitHub</option>
+                        <option value="groq">3- سيرفر Groq3</option>
+                        <option value="openrouter">4- سيرفر Open Router Deep Seek- Claude</option>
+                        <option value="ollama">5- سيرفر Ollama</option>
+                        <option value="openai">6- سيرفر ChatGPT</option>
+                        <option value="deepseek">7- سيرفر Deep Seek</option>
                     </select>
 
                     <div id="apiKeySection" class="provider-box hidden">
@@ -304,18 +305,37 @@
                         </div>
                     </div>
 
-                    <!-- أزرار واتساب لطلب كود التفعيل لكل سيرفر -->
+                    <!-- مربعات واتساب لطلب كود التفعيل لكل سيرفر (7 مربعات متناسقة) -->
                     <div class="provider-box" style="background:var(--primary-soft); border-color:var(--primary);">
-                        <label class="field-label" style="color:var(--primary);">📲 طلب كود التفعيل عبر واتساب (963988991917):</label>
-                        <div style="display:flex; flex-direction:column; gap:0.35rem; margin-top:0.35rem;">
-                            <a href="https://wa.me/963988991917?text=أريد كود تفعيل السيرفر 1 (Gemini) لمنصة سُلَّم للرياضيات" target="_blank" class="whatsapp-btn" style="padding:0.35rem; font-size:0.8rem;">
-                                💬 طلب تفعيل السيرفر 1 (Gemini)
+                        <label class="field-label" style="color:var(--primary); font-size:0.75rem;">📲 طلب كود التفعيل (963988991917):</label>
+                        <div class="activation-grid">
+                            <a href="https://wa.me/963988991917?text=أريد كود تفعيل السيرفر 1 (Gemine) لمنصة سُلَّم" target="_blank" class="activation-item">
+                                Gemine
+                                <span>سيرفر 1</span>
                             </a>
-                            <a href="https://wa.me/963988991917?text=أريد كود تفعيل السيرفر 2 (GPT-4o) لمنصة سُلَّم للرياضيات" target="_blank" class="whatsapp-btn" style="padding:0.35rem; font-size:0.8rem; background:#1d4ed8;">
-                                💬 طلب تفعيل السيرفر 2 (GPT-4o)
+                            <a href="https://wa.me/963988991917?text=أريد كود تفعيل السيرفر 2 (GitHub) لمنصة سُلَّم" target="_blank" class="activation-item">
+                                GitHub
+                                <span>سيرفر 2</span>
                             </a>
-                            <a href="https://wa.me/963988991917?text=أريد كود تفعيل السيرفر 3 (Groq) لمنصة سُلَّم للرياضيات" target="_blank" class="whatsapp-btn" style="padding:0.35rem; font-size:0.8rem; background:#d97706;">
-                                💬 طلب تفعيل السيرفر 3 (Groq)
+                            <a href="https://wa.me/963988991917?text=أريد كود تفعيل السيرفر 3 (Groq3) لمنصة سُلَّم" target="_blank" class="activation-item">
+                                Groq3
+                                <span>سيرفر 3</span>
+                            </a>
+                            <a href="https://wa.me/963988991917?text=أريد كود تفعيل السيرفر 4 (DeepSeek-Claude) لمنصة سُلَّم" target="_blank" class="activation-item">
+                                OpenRouter
+                                <span>سيرفر 4</span>
+                            </a>
+                            <a href="https://wa.me/963988991917?text=أريد كود تفعيل السيرفر 5 (Ollama) لمنصة سُلَّم" target="_blank" class="activation-item">
+                                Ollama
+                                <span>سيرفر 5</span>
+                            </a>
+                            <a href="https://wa.me/963988991917?text=أريد كود تفعيل السيرفر 6 (ChatGPT) لمنصة سُلَّم" target="_blank" class="activation-item">
+                                ChatGPT
+                                <span>سيرفر 6</span>
+                            </a>
+                            <a href="https://wa.me/963988991917?text=أريد كود تفعيل السيرفر 7 (DeepSeek) لمنصة سُلَّم" target="_blank" class="activation-item">
+                                DeepSeek
+                                <span>سيرفر 7</span>
                             </a>
                         </div>
                     </div>
@@ -329,19 +349,31 @@
 
                 <!-- تبويب 2: المظهر -->
                 <div class="m-pane" id="mpane-theme">
-                    <p style="margin-bottom:0.7rem; color:var(--text-muted); font-size:0.88rem;">اختر مظهر الواجهة المريح أثناء الدراسة:</p>
+                    <p style="margin-bottom:0.7rem; color:var(--text-muted); font-size:0.88rem;" data-i18n="theme_desc">اختر مظهر الواجهة المريح أثناء الدراسة:</p>
                     <div style="display:flex; gap:0.6rem;">
-                        <button type="button" id="setLightBtn" class="btn-outline" style="flex:1; padding:0.6rem; font-size:0.85rem;">☀️ الوضع الفاتح</button>
-                        <button type="button" id="setDarkBtn" class="btn-outline" style="flex:1; padding:0.6rem; font-size:0.85rem;">🌙 الوضع الداكن</button>
+                        <button type="button" id="setLightBtn" class="btn-outline" style="flex:1; padding:0.6rem; font-size:0.85rem;" data-i18n="btn_light">☀️ الوضع الفاتح</button>
+                        <button type="button" id="setDarkBtn" class="btn-outline" style="flex:1; padding:0.6rem; font-size:0.85rem;" data-i18n="btn_dark">🌙 الوضع الداكن</button>
+                    </div>
+                </div>
+
+                <!-- تبويب اللغة -->
+                <div class="m-pane" id="mpane-language">
+                    <p style="margin-bottom:0.7rem; color:var(--text-muted); font-size:0.88rem;" data-i18n="lang_desc">اختر لغة التطبيق المفضلة لديك:</p>
+                    <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                        <button type="button" id="setLangAr" class="btn-outline" style="padding:0.6rem; font-size:0.85rem; text-align:start;">🇸🇦 العربية (Arabic)</button>
+                        <button type="button" id="setLangEn" class="btn-outline" style="padding:0.6rem; font-size:0.85rem; text-align:start;">🇬🇧 الإنجليزية (English)</button>
+                        <button type="button" id="setLangFr" class="btn-outline" style="padding:0.6rem; font-size:0.85rem; text-align:start;">🇫🇷 الفرنسية (Français)</button>
                     </div>
                 </div>
 
                 <!-- تبويب 3: المساعدة -->
                 <div class="m-pane" id="mpane-help">
-                    <div class="help-item"><strong>1. شريط الصفوف والمباحث:</strong> اختر مرحلتك وصفك الدراسي ليتم ضبط القوانين حسب المنهاج السوري.</div>
-                    <div class="help-item"><strong>2. لوحة المفاتيح الرياضية:</strong> إدراج رموز الجبر، اللوغاريتم، النهايات، التكامل، العقدية، والاحتمالات بنقرة واحدة.</div>
-                    <div class="help-item"><strong>3. الكاميرا المباشرة:</strong> التقط صورة للمسألة من الكتاب أو الدفتر ليحلها النظام تلقائياً.</div>
-                    <div class="help-item"><strong>4. دفتري التعليمي:</strong> يحفظ المسائل وحلولها على جهازك لمراجعتها بدون إنترنت.</div>
+                    <div class="help-item"><strong>1. كتابة وتصوير المسائل:</strong> يمكنك كتابة المسألة يدوياً أو استخدام الكاميرا لالتقاط صورة واضحة من الكتاب أو الدفتر، وسيتعرف النظام عليها تلقائياً.</div>
+                    <div class="help-item"><strong>2. المبحث ولوحات المفاتيح:</strong> عند اختيار المبحث (مثل التحليل أو الجبر)، ستظهر لك لوحات مفاتيح ذكية تحتوي على الرموز الخاصة بهذا المبحث فقط لتسهيل الإدخال.</div>
+                    <div class="help-item"><strong>3. ضبط السيرفرات والتفعيل:</strong> اختر السيرفر المناسب من القائمة، وفي حال تطلب كود تفعيل، اطلبه عبر النقر على مربعات الواتساب في تبويب السيرفرات.</div>
+                    <div class="help-item"><strong>4. استخدام البروكسي (VPN):</strong> إذا واجهت مشكلة في الاتصال بالسيرفرات العالمية، قم بتفعيل خيار VPN من الإعدادات لتجاوز الحجب وضمان استقرار الخدمة.</div>
+                    <div class="help-item"><strong>5. الدفتر التعليمي:</strong> يمكنك حفظ الحلول التي تعجبك بالضغط على زر "حفظ" لتظهر في "دفتري" وتتمكن من مراجعتها لاحقاً حتى بدون إنترنت.</div>
+                    <div class="help-item"><strong>6. اختصارات زر الرجوع:</strong> زر الرجوع في هاتفك يغلق النوافذ المفتوحة أولاً، ثم يغلق الحل، وعند الضغط عليه مرتين من الشاشة الرئيسية يتم الخروج من التطبيق.</div>
                 </div>
 
                 <!-- تبويب 4: حول الإصدار والدعم الفني -->

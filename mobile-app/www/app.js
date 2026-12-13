@@ -65,8 +65,36 @@ function populateGradesAndSubjects() {
     gradeSelect.innerHTML = config.grades.map(g => `<option value="${g}">${g}</option>`).join("");
     subjectSelect.innerHTML = config.subjects.map(s => `<option value="${s}">${s}</option>`).join("");
     if (stage === "highschool") gradeSelect.value = "الثالث الثانوي العلمي - البكالوريا";
+    updateDynamicKeyboards();
 }
 stageSelect.addEventListener("change", populateGradesAndSubjects);
+subjectSelect.addEventListener("change", updateDynamicKeyboards);
+
+function updateDynamicKeyboards() {
+    const subject = subjectSelect.value;
+    
+    // إخفاء الكل أولاً
+    document.querySelectorAll(".kb-group").forEach(kb => kb.classList.add("hidden"));
+
+    if (subject === "التحليل الرياضي") {
+        document.getElementById("kb-algebra")?.classList.remove("hidden");
+        document.getElementById("kb-functions")?.classList.remove("hidden");
+        document.getElementById("kb-analysis")?.classList.remove("hidden");
+        document.getElementById("kb-complex")?.classList.remove("hidden");
+    } else if (subject === "الجبر") {
+        document.getElementById("kb-algebra")?.classList.remove("hidden");
+        document.getElementById("kb-functions")?.classList.remove("hidden");
+    } else if (subject === "الهندسة في الفراغ والأشعة" || subject === "الهندسة") {
+        document.getElementById("kb-geometry")?.classList.remove("hidden");
+        document.getElementById("kb-algebra")?.classList.remove("hidden"); // الهندسة غالباً تحتاج جبر أساسي
+    } else if (subject === "الاحتمالات والإحصاء") {
+        document.getElementById("kb-probability")?.classList.remove("hidden");
+        document.getElementById("kb-algebra")?.classList.remove("hidden");
+    } else {
+        // افتراضي لبقية المواد (أساسي وإعدادي)
+        document.getElementById("kb-algebra")?.classList.remove("hidden");
+    }
+}
 document.querySelectorAll(".kb-tab").forEach(tab => {
     tab.addEventListener("click", () => {
         document.querySelectorAll(".kb-tab").forEach(t => t.classList.remove("active"));
@@ -709,3 +737,186 @@ document.getElementById("clearAllBtn")?.addEventListener("click", () => {
     if (bar) { bar.style.display = "none"; bar.innerHTML = ""; }
     if (sol) { sol.classList.add("hidden"); }
 });
+
+// --- نظام تعدد اللغات (العربية، الإنجليزية، الفرنسية) ---
+const TRANSLATIONS = {
+    ar: {
+        dir: "rtl",
+        brand_title: "منصة سُلَّم التعليمية",
+        brand_subtitle: "حلول رياضيات المنهاج السوري • v1.0.0",
+        notebook_btn: "📒 دفتري",
+        settings_btn: "⚙️ الإعدادات",
+        stage_label: "المرحلة:",
+        grade_label: "الصف والفرع:",
+        subject_label: "المبحث:",
+        input_title: "أدخل المسألة أو المعادلة الرياضية",
+        cam_btn: "📷 كاميرا",
+        img_btn: "🖼️ صورة",
+        problem_placeholder: "اكتب المسألة هنا أو اختر من الرموز بالأسفل...",
+        clear_btn: "🗑️ مسح",
+        solve_btn: "✨ حل المسألة واشرحها وفق المنهاج السوري",
+        solution_title: "خطوات الحل التفصيلية",
+        step_mode: "👁️ تدريجي",
+        reveal_next: "➕ التالي",
+        save_btn: "⭐ حفظ",
+        final_label: "النتيجة النهائية:",
+        practice_title: "✏️ تمرين تدريبي مقترح:",
+        try_practice: "حل هذا التمرين بنفسك",
+        settings_modal_title: "⚙️ إعدادات السيرفرات الذكية",
+        tab_servers: "🤖 السيرفرات",
+        tab_theme: "🎨 المظهر",
+        tab_lang: "🌐 اللغة",
+        tab_help: "❓ المساعدة",
+        tab_about: "ℹ️ حول",
+        ai_select_label: "اختر السيرفر الذكي للمسائل والصور:",
+        key_field_label: "كود التفعيل / مفتاح الربط (API Key):",
+        key_input_placeholder: "أدخل كود التفعيل هنا...",
+        ollama_label: "رابط خادم Ollama المحلي:",
+        model_select_label: "اختر نموذج الذكاء الاصطناعي المحدد:",
+        proxy_label: "إعدادات البروكسي:",
+        vpn_btn: "تفعيل VPN",
+        activation_title: "📲 طلب كود التفعيل (963988991917):",
+        test_conn_btn: "🔍 اختبار الاتصال",
+        save_settings_btn: "💾 حفظ وتطبيق",
+        theme_desc: "اختر مظهر الواجهة المريح أثناء الدراسة:",
+        btn_light: "☀️ الوضع الفاتح",
+        btn_dark: "🌙 الوضع الداكن",
+        lang_desc: "اختر لغة التطبيق المفضلة لديك:",
+        loader_text: "جاري تحليل المسألة وصياغة خطوات الحل وفق المنهاج السوري..."
+    },
+    en: {
+        dir: "ltr",
+        brand_title: "Sullam Educational Platform",
+        brand_subtitle: "Syrian Curriculum Math Solutions • v1.0.0",
+        notebook_btn: "📒 Notebook",
+        settings_btn: "⚙️ Settings",
+        stage_label: "Stage:",
+        grade_label: "Grade:",
+        subject_label: "Subject:",
+        input_title: "Enter math problem or equation",
+        cam_btn: "📷 Camera",
+        img_btn: "🖼️ Image",
+        problem_placeholder: "Type problem here or select symbols below...",
+        clear_btn: "🗑️ Clear",
+        solve_btn: "✨ Solve & Explain per Syrian Curriculum",
+        solution_title: "Detailed Solution Steps",
+        step_mode: "👁️ Step-by-step",
+        reveal_next: "➕ Next",
+        save_btn: "⭐ Save",
+        final_label: "Final Answer:",
+        practice_title: "✏️ Suggested Practice Problem:",
+        try_practice: "Solve this problem yourself",
+        settings_modal_title: "⚙️ Smart Server Settings",
+        tab_servers: "🤖 Servers",
+        tab_theme: "🎨 Theme",
+        tab_lang: "🌐 Language",
+        tab_help: "❓ Help",
+        tab_about: "ℹ️ About",
+        ai_select_label: "Select smart server for problems and images:",
+        key_field_label: "Activation Code / API Key:",
+        key_input_placeholder: "Enter activation code here...",
+        ollama_label: "Local Ollama Server URL:",
+        model_select_label: "Select specific AI model:",
+        proxy_label: "Proxy Settings:",
+        vpn_btn: "Enable VPN",
+        activation_title: "📲 Request Activation Code (963988991917):",
+        test_conn_btn: "🔍 Test Connection",
+        save_settings_btn: "💾 Save & Apply",
+        theme_desc: "Choose comfortable interface theme:",
+        btn_light: "☀️ Light Mode",
+        btn_dark: "🌙 Dark Mode",
+        lang_desc: "Choose your preferred app language:",
+        loader_text: "Analyzing problem and formulating solution steps..."
+    },
+    fr: {
+        dir: "ltr",
+        brand_title: "Plateforme Éducative Sullam",
+        brand_subtitle: "Solutions Mathématiques du Programme Syrien • v1.0.0",
+        notebook_btn: "📒 Carnet",
+        settings_btn: "⚙️ Paramètres",
+        stage_label: "Niveau:",
+        grade_label: "Classe:",
+        subject_label: "Matière:",
+        input_title: "Entrez le problème ou l'équation",
+        cam_btn: "📷 Caméra",
+        img_btn: "🖼️ Image",
+        problem_placeholder: "Tapez le problème ici ou choisissez les symboles...",
+        clear_btn: "🗑️ Effacer",
+        solve_btn: "✨ Résoudre selon le programme syrien",
+        solution_title: "Étapes de Solution Détaillées",
+        step_mode: "👁️ Progressif",
+        reveal_next: "➕ Suivant",
+        save_btn: "⭐ Enregistrer",
+        final_label: "Réponse Finale:",
+        practice_title: "✏️ Exercice de Pratique Suggéré:",
+        try_practice: "Résolvez cet exercice vous-même",
+        settings_modal_title: "⚙️ Paramètres du Serveur Intelligent",
+        tab_servers: "🤖 Serveurs",
+        tab_theme: "🎨 Thème",
+        tab_lang: "🌐 Langue",
+        tab_help: "❓ Aide",
+        tab_about: "ℹ️ À propos",
+        ai_select_label: "Sélectionnez le serveur intelligent:",
+        key_field_label: "Code d'activation / Clé API:",
+        key_input_placeholder: "Entrez le code d'activation ici...",
+        ollama_label: "URL du serveur Ollama local:",
+        model_select_label: "Sélectionnez le modèle IA spécifique:",
+        proxy_label: "Paramètres Proxy:",
+        vpn_btn: "Activer VPN",
+        activation_title: "📲 Demander le code d'activation (963988991917):",
+        test_conn_btn: "🔍 Tester la Connexion",
+        save_settings_btn: "💾 Enregistrer & Appliquer",
+        theme_desc: "Choisissez le thème de l'interface:",
+        btn_light: "☀️ Mode Clair",
+        btn_dark: "🌙 Mode Sombre",
+        lang_desc: "Choisissez votre langue préférée:",
+        loader_text: "Analyse du problème et formulation des étapes..."
+    }
+};
+
+function applyLanguage(lang) {
+    localStorage.setItem("sullam_lang", lang);
+    const t = TRANSLATIONS[lang] || TRANSLATIONS.ar;
+    document.documentElement.setAttribute("dir", t.dir);
+    document.documentElement.setAttribute("lang", lang);
+
+    const updateText = (selector, key) => {
+        const el = document.querySelector(selector);
+        if (el && t[key]) el.textContent = t[key];
+    };
+
+    updateText(".brand h1", "brand_title");
+    updateText(".subtitle", "brand_subtitle");
+    updateText("#notebookBtn", "notebook_btn");
+    updateText("#settingsBtn", "settings_btn");
+    updateText("label[for='stageSelect']", "stage_label");
+    updateText("label[for='gradeSelect']", "grade_label");
+    updateText("label[for='subjectSelect']", "subject_label");
+    updateText(".input-header h2", "input_title");
+    updateText("#openCameraBtn", "cam_btn");
+    
+    if (problemInput) problemInput.placeholder = t.problem_placeholder;
+    updateText("#clearAllBtn", "clear_btn");
+    updateText("#solveBtn", "solve_btn");
+    updateText(".solution-header h2", "solution_title");
+    updateText("#stepModeBtn", "step_mode");
+    updateText("#revealNextBtn", "reveal_next");
+    updateText("#saveSolutionBtn", "save_btn");
+    updateText(".final-label", "final_label");
+    updateText("#practiceTitle", "practice_title");
+    updateText("#tryPracticeBtn", "try_practice");
+    updateText(".modal-header h3", "settings_modal_title");
+    
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (t[k]) el.textContent = t[k];
+    });
+}
+
+document.getElementById("setLangAr")?.addEventListener("click", () => applyLanguage("ar"));
+document.getElementById("setLangEn")?.addEventListener("click", () => applyLanguage("en"));
+document.getElementById("setLangFr")?.addEventListener("click", () => applyLanguage("fr"));
+
+const savedLang = localStorage.getItem("sullam_lang") || "ar";
+applyLanguage(savedLang);
+

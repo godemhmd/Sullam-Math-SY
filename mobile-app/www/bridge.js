@@ -55,6 +55,15 @@
         localStorage.setItem("sullam_notebook", JSON.stringify(items));
     }
 
+    function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+    }
+
     // Local math solver for basic arithmetic, fractions, and linear equations
     function solveLocally(problemText, grade, subject) {
         let text = problemText.trim();
@@ -93,20 +102,40 @@
     }
 
     // Direct AI call from mobile client if key is provided
-    async function solveWithRemoteAI(problemText, provider, apiKey, modelName, proxyUrl = "") {
+    async function solveWithRemoteAI(problemText, provider, apiKey, modelName, proxyUrl = "", imageFile = null) {
         if (!apiKey || apiKey.trim() === "") {
             throw new Error("يرجى إدخال كود التفعيل الخاص بالسيرفر من نافذة الإعدادات.");
         }
 
         const systemPrompt = "أنت أستاذ رياضيات سوري خبير. اشرح حل المسألة بالتفصيل خطوة بخطوة وفق سلم التصحيح الوزاري السوري بصيغة JSON. يجب أن يحتوي الرد على حقل 'steps' وهو قائمة من الكائنات التي تحتوي 'title' و 'reason' و 'math' و 'tip'.";
+        let imageData = null;
+        let mimeType = "image/jpeg";
+
+        if (imageFile) {
+            const b64 = await fileToBase64(imageFile);
+            imageData = b64.split(",")[1];
+            mimeType = imageFile.type || "image/jpeg";
+        }
 
         if (provider === "gemini") {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName || 'gemini-1.5-flash'}:generateContent?key=${apiKey}`;
+            const activeModel = modelName || 'gemini-1.5-flash';
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${apiKey}`;
+            
+            const parts = [{ text: `${systemPrompt}\n\nحل المسألة التالية:\n${problemText}` }];
+            if (imageData) {
+                parts.push({
+                    inline_data: {
+                        mime_type: mimeType,
+                        data: imageData
+                    }
+                });
+            }
+
             const res = await proxiedFetch(url, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    contents: [{ parts: [{ text: `${systemPrompt}\n\nحل المسألة التالية:\n${problemText}` }] }]
+                    contents: [{ parts: parts }]
                 })
             });
             const data = await res.json();
@@ -151,6 +180,16 @@
             defaultModel = modelName || "deepseek-reasoner";
         }
 
+        const userContent = [{ type: "text", text: problemText || "حل المسألة في الصورة المرفقة" }];
+        if (imageData) {
+            userContent.push({
+                type: "image_url",
+                image_url: {
+                    url: `data:${mimeType};base64,${imageData}`
+                }
+            });
+        }
+
         const res = await proxiedFetch(endpoint, {
             method: "POST",
             headers: {
@@ -161,7 +200,7 @@
                 model: defaultModel,
                 messages: [
                     { role: "system", content: systemPrompt },
-                    { role: "user", content: problemText }
+                    { role: "user", content: userContent }
                 ],
                 temperature: 0.1
             })
@@ -363,10 +402,12 @@
                 let problemText = "";
                 let grade = "";
                 let subject = "";
+                let imageFile = null;
                 if (options.body instanceof FormData) {
                     problemText = options.body.get("problem_text") || "";
                     grade = options.body.get("grade") || "";
                     subject = options.body.get("subject") || "";
+                    imageFile = options.body.get("image");
                 } else {
                     problemText = "مسألة رياضية";
                 }
@@ -384,7 +425,7 @@
                 }
 
                 // Try remote AI
-                const aiRes = await solveWithRemoteAI(problemText, provider, apiKey, modelName);
+                const aiRes = await solveWithRemoteAI(problemText, provider, apiKey, modelName, "", imageFile);
                 return new Response(JSON.stringify({ status: "success", data: aiRes }), { status: 200, headers: { "Content-Type": "application/json" } });
             } catch(err) {
                 return new Response(JSON.stringify({ detail: err.message }), { status: 400, headers: { "Content-Type": "application/json" } });
