@@ -391,7 +391,7 @@
             const cameraModal = document.getElementById("cameraModal");
             const solutionSection = document.getElementById("solutionSection");
 
-            // 1. Check modals and drawers
+            // 1. Check modals and drawers (Settings, Notebook, Camera)
             if (settingsModal && !settingsModal.classList.contains("hidden")) {
                 settingsModal.classList.add("hidden");
                 return;
@@ -409,14 +409,14 @@
                 return;
             }
 
-            // 2. Check solution section
+            // 2. Check solution section card
             if (solutionSection && !solutionSection.classList.contains("hidden")) {
                 solutionSection.classList.add("hidden");
                 window.scrollTo({ top: 0, behavior: "smooth" });
                 return;
             }
 
-            // 3. Main screen - double press to exit
+            // 3. Main screen - double press to exit within 2 seconds
             const now = Date.now();
             if (now - lastBackPress < 2000) {
                 if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
@@ -447,15 +447,20 @@
             }
         }
 
-        // Capacitor app backButton listener
-        if (window.Capacitor) {
-            window.addEventListener('DOMContentLoaded', () => {
-                if (window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-                    window.Capacitor.Plugins.App.addListener('backButton', () => {
-                        handleBackPress();
-                    });
-                }
-            });
+        // Robust Capacitor app backButton listener registration
+        function registerCapacitorBackButton() {
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+                window.Capacitor.Plugins.App.addListener('backButton', () => {
+                    handleBackPress();
+                }).catch(err => console.log('Backbutton listener registration error:', err));
+                return true;
+            }
+            return false;
+        }
+
+        if (!registerCapacitorBackButton()) {
+            window.addEventListener('DOMContentLoaded', registerCapacitorBackButton);
+            window.addEventListener('load', registerCapacitorBackButton);
         }
 
         // Browser history popstate handler
