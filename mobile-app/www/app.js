@@ -284,6 +284,7 @@ loadNotebook();
 
 // إدارة فتح الكاميرا المباشرة (WebRTC) للحاسوب والهاتف
 const openCameraBtn = document.getElementById("openCameraBtn");
+const cameraInput = document.getElementById("cameraInput");
 const cameraModal = document.getElementById("cameraModal");
 const closeCameraBtn = document.getElementById("closeCameraBtn");
 const cameraVideo = document.getElementById("cameraVideo");
@@ -309,10 +310,26 @@ openCameraBtn.addEventListener("click", async () => {
         cameraVideo.srcObject = cameraStream;
         cameraModal.classList.remove("hidden");
     } catch (err) {
-        // في حال عدم وجود كاميرا أو رفض الإذن، يفتح الالتقاط الأصلي للهاتف
-        imageInput.click();
+        // في حال عدم توفر الكاميرا المباشرة، افتح كاميرا الهاتف مباشرة عبر حقل الكاميرا المخصص وليس المعرض أبداً
+        if (cameraInput) {
+            cameraInput.click();
+        } else {
+            alert("تعذر الوصول إلى كاميرا الجهاز.");
+        }
     }
 });
+
+if (cameraInput) {
+    cameraInput.addEventListener("change", () => {
+        if (cameraInput.files.length > 0) {
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(cameraInput.files[0]);
+            imageInput.files = dataTransfer.files;
+            imageName.textContent = `📷 صورة ملتقطة بالكاميرا: ${cameraInput.files[0].name}`;
+            imagePreviewBox.classList.remove("hidden");
+        }
+    });
+}
 
 closeCameraBtn.addEventListener("click", stopCameraStream);
 

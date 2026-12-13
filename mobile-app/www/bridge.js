@@ -15,6 +15,33 @@
         localStorage.setItem("sullam_settings", JSON.stringify(data));
     }
 
+    // Proxied fetch helper for routing AI requests through configured proxy
+    async function proxiedFetch(url, options = {}) {
+        const cfg = getStoredSettings();
+        const proxyActive = cfg.proxy_active;
+        const proxyUrl = cfg.proxy_url;
+
+        if (proxyActive && proxyUrl && proxyUrl.trim() !== "") {
+            const p = proxyUrl.trim();
+            let finalUrl = url;
+            if (p.endsWith("?") || p.endsWith("=")) {
+                finalUrl = p + encodeURIComponent(url);
+            } else if (p.startsWith("http://") || p.startsWith("https://")) {
+                if (p.includes("?")) {
+                    finalUrl = p + "&url=" + encodeURIComponent(url);
+                } else {
+                    finalUrl = p.endsWith("/") ? p + encodeURIComponent(url) : p + "/" + encodeURIComponent(url);
+                }
+            }
+            try {
+                return await originalFetch(finalUrl, options);
+            } catch (e) {
+                console.warn("Proxy fetch failed, falling back to direct fetch:", e);
+            }
+        }
+        return originalFetch(url, options);
+    }
+
     // Helper for localStorage notebook
     function getStoredNotebook() {
         try {
@@ -32,12 +59,9 @@
     function solveLocally(problemText, grade, subject) {
         let text = problemText.trim();
         
-        // Simple evaluation attempt
         let result = null;
         try {
-            // Clean common math notation for JS eval
             let evalExpr = text.replace(/×/g, "*").replace(/÷/g, "/").replace(/\^/g, "**");
-            // Only allow safe characters
             if (/^[0-9+\-*/().\s**]+$/.test(evalExpr)) {
                 result = eval(evalExpr);
             }
@@ -78,7 +102,7 @@
 
         if (provider === "gemini") {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName || 'gemini-1.5-flash'}:generateContent?key=${apiKey}`;
-            const res = await originalFetch(url, {
+            const res = await proxiedFetch(url, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -93,7 +117,7 @@
 
         if (provider === "ollama") {
             const baseUrl = localStorage.getItem("ollama_url") || "http://127.0.0.1:11434";
-            const res = await originalFetch(`${baseUrl}/api/chat`, {
+            const res = await proxiedFetch(`${baseUrl}/api/chat`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -127,7 +151,7 @@
             defaultModel = modelName || "deepseek-reasoner";
         }
 
-        const res = await originalFetch(endpoint, {
+        const res = await proxiedFetch(endpoint, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -148,14 +172,14 @@
         return parseAiText(aiMsg, problemText, `سيرفر ${provider.toUpperCase()}`);
     }
 
-    // New: Test connection with providers using chat completions (matching backend)
+    // Test connection with providers using proxied fetch
     async function testProviderConnection(provider, apiKey, modelName, ollamaUrl = "") {
         if (provider === "demo") return "✅ الوضع المحلي يعمل بنجاح بدون إنترنت!";
         
         if (provider === "ollama") {
             const baseUrl = ollamaUrl || "http://127.0.0.1:11434";
             try {
-                const res = await originalFetch(`${baseUrl}/api/tags`);
+                const res = await proxiedFetch(`${baseUrl}/api/tags`);
                 if (!res.ok) throw new Error();
                 return "✅ تم الاتصال بـ Ollama المحلي بنجاح!";
             } catch(e) {
@@ -171,7 +195,7 @@
             const activeModel = modelName || 'gemini-1.5-flash';
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${apiKey}`;
             try {
-                const res = await originalFetch(url, {
+                const res = await proxiedFetch(url, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ contents: [{ parts: [{ text: "Say OK" }] }] })
@@ -180,7 +204,7 @@
                 if (!res.ok) throw new Error(data.error?.message || "كود التفعيل غير صالح لـ Gemini");
                 return `✅ تم الاتصال بنجاح مع Google Gemini (${activeModel})!`;
             } catch(e) {
-                throw new Error(e.message.includes("Failed to fetch") ? "فشل الاتصال بالسيرفر، تأكد من توفر الإنترنت." : e.message);
+                throw new Error(e.message.includes("Failed to fetch") ? "فشل الاتصال بالسيرفر، تأكد من توفر الإنترنت أو إعدادات البروكسي." : e.message);
             }
         }
 
@@ -202,7 +226,7 @@
         }
 
         try {
-            const res = await originalFetch(endpoint, {
+            const res = await proxiedFetch(endpoint, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -227,7 +251,6 @@
 
     function parseAiText(rawText, problemText, sourceName) {
         try {
-            // Try extracting JSON
             const jsonMatch = rawText.match(/\{[\s\S]*\}/);
             if (jsonMatch) {
                 const parsed = JSON.parse(jsonMatch[0]);
@@ -254,6 +277,9 @@
                 try {
                     const body = JSON.parse(options.body || "{}");
                     const current = getStoredSettings();
+                    if (body.proxy_url && body.proxy_url.trim() !== "") {
+                        if (body.proxy_active === undefined) body.proxy_active = true;
+                    }
                     const updated = { ...current, ...body };
                     saveStoredSettings(updated);
                     return new Response(JSON.stringify({ status: "success", message: "تم حفظ الإعدادات بنجاح" }), {
@@ -271,6 +297,7 @@
                     model_name: cfg.model_name || "gemini-1.5-flash",
                     ollama_url: cfg.ollama_url || "http://127.0.0.1:11434",
                     proxy_url: cfg.proxy_url || "",
+                    proxy_active: Boolean(cfg.proxy_active),
                     version: "v1.0.0 (نسخة الهاتف المستقلة)"
                 }), {
                     status: 200,
@@ -365,14 +392,28 @@
         }
 
         if (urlStr.includes("/api/vpn/status")) {
-            return new Response(JSON.stringify({ active: false, message: "VPN غير مدعوم في نسخة الهاتف المستقلة" }), {
+            const cfg = getStoredSettings();
+            const active = Boolean(cfg.proxy_active && cfg.proxy_url);
+            return new Response(JSON.stringify({ active: active, tor_running: true, proxy_url: cfg.proxy_url || "" }), {
                 status: 200,
                 headers: { "Content-Type": "application/json" }
             });
         }
 
         if (urlStr.includes("/api/vpn/toggle")) {
-            return new Response(JSON.stringify({ active: false, message: "عذراً، ميزة VPN غير متوفرة في تطبيق الهاتف المستقل (تعتمد على خادم بايثون الرئيسي)." }), {
+            const cfg = getStoredSettings();
+            const currentlyActive = Boolean(cfg.proxy_active);
+            const newActive = !currentlyActive;
+            cfg.proxy_active = newActive;
+            if (newActive && (!cfg.proxy_url || cfg.proxy_url.trim() === "")) {
+                cfg.proxy_url = "https://corsproxy.io/?";
+            }
+            saveStoredSettings(cfg);
+            return new Response(JSON.stringify({
+                status: "success",
+                active: newActive,
+                message: newActive ? "🟢 تم تفعيل البروكسي وربطه بنجاح!" : "🔴 تم إيقاف البروكسي."
+            }), {
                 status: 200,
                 headers: { "Content-Type": "application/json" }
             });
@@ -391,7 +432,6 @@
             const cameraModal = document.getElementById("cameraModal");
             const solutionSection = document.getElementById("solutionSection");
 
-            // 1. Check modals and drawers (Settings, Notebook, Camera)
             if (settingsModal && !settingsModal.classList.contains("hidden")) {
                 settingsModal.classList.add("hidden");
                 return;
@@ -409,14 +449,12 @@
                 return;
             }
 
-            // 2. Check solution section card
             if (solutionSection && !solutionSection.classList.contains("hidden")) {
                 solutionSection.classList.add("hidden");
                 window.scrollTo({ top: 0, behavior: "smooth" });
                 return;
             }
 
-            // 3. Main screen - double press to exit within 2 seconds
             const now = Date.now();
             if (now - lastBackPress < 2000) {
                 if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
@@ -447,7 +485,6 @@
             }
         }
 
-        // Robust Capacitor app backButton listener registration
         function registerCapacitorBackButton() {
             if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
                 window.Capacitor.Plugins.App.addListener('backButton', () => {
@@ -463,7 +500,6 @@
             window.addEventListener('load', registerCapacitorBackButton);
         }
 
-        // Browser history popstate handler
         window.addEventListener('popstate', (e) => {
             e.preventDefault();
             handleBackPress();
