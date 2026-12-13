@@ -354,63 +354,73 @@ capturePhotoBtn.addEventListener("click", () => {
 const PROVIDER_MODELS = {
     gemini: {
         needsKey: true,
-        hint: "احصل على مفتاح مجاني من موقع Google AI Studio (يبدأ بـ AIzaSy).",
+        hint: "احصل على مفتاح الربط من موقع Google AI Studio (يبدأ بـ AIzaSy).",
         models: [
-            { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash Lite (الأحدث والمجاني) (مجاني - الأسرع والأفضل للصور)" },
-            { id: "gemini-3.5-flash", label: "Gemini 3.5 Flash (المتقدم) (مجاني)" }
+            { id: "gemini-4-argon", label: "Gemini 4 Argon (الأحدث والأقوى)" },
+            { id: "gemini-3.1-pro", label: "Gemini 3.1 Pro (متقدم للتحليل الرياضي)" },
+            { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash (عالي الأداء)" },
+            { id: "gemini-3.6-flash", label: "Gemini 3.6 Flash" },
+            { id: "gemini-3.5-flash", label: "Gemini 3.5 Flash" },
+            { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash Lite (الأسرع والأفضل للصور)" }
         ]
     },
     github: {
         needsKey: true,
-        hint: "استخدم GitHub Personal Access Token مجاني من إعدادات حسابك في GitHub.",
+        hint: "استخدم GitHub Personal Access Token من إعدادات حسابك في GitHub.",
         models: [
-            { id: "openai/gpt-4o-mini", label: "GPT-4o Mini (مجاني عبر GitHub)" },
-            { id: "openai/gpt-4o", label: "GPT-4o (مجاني عبر GitHub - متقدم)" },
-            { id: "meta/Meta-Llama-3.1-70B-Instruct", label: "Llama 3.1 70B (مجاني عبر GitHub)" }
+            { id: "openai/gpt-5", label: "GPT-5 (الجيل الجديد المتقدم عبر GitHub)" },
+            { id: "openai/gpt-4.5", label: "GPT-4.5 (فائق الذكاء عبر GitHub)" },
+            { id: "openai/gpt-4o", label: "GPT-4o (عبر GitHub)" },
+            { id: "openai/o3", label: "OpenAI o3 (تفكير رياضي متقدم عبر GitHub)" },
+            { id: "openai/o4-mini", label: "OpenAI o4-mini (تحليل استدلالي سريع عبر GitHub)" }
         ]
     },
     groq: {
         needsKey: true,
-        hint: "احصل على مفتاح مجاني من https://groq.com (يبدأ بـ gsk_).",
+        hint: "احصل على مفتاح من https://groq.com (يبدأ بـ gsk_).",
         models: [
-            { id: "llama-3.3-70b-versatile", label: "Llama 3.3 70B (مجاني - سريع جداً)" },
-            { id: "qwen-qwq-32b", label: "Qwen QwQ 32B (مجاني - مخصص للرياضيات والمنطق)" }
+            { id: "llama-4-maverick-17b", label: "Llama 4 Maverick 17B (الأحدث للسرعة الفائقة)" },
+            { id: "llama-4-scout", label: "Llama 4 Scout" },
+            { id: "llama-3.3-70b-versatile", label: "Llama 3.3 70B Versatile (سريع جداً)" },
+            { id: "deepseek-r1-distill-llama-70b", label: "DeepSeek R1 Distill Llama 70B (مخصص للمنطق والرياضيات)" },
+            { id: "qwen-qwq-32b", label: "Qwen QwQ 32B (مخصص للرياضيات والمنطق)" }
         ]
     },
     openrouter: {
         needsKey: true,
-        hint: "احصل على مفتاح من openrouter.ai (يدعم النماذج المجانية والمدفوعة).",
+        hint: "احصل على مفتاح من openrouter.ai (يدعم النماذج المتنوعة).",
         models: [
-            { id: "deepseek/deepseek-r1:free", label: "DeepSeek R1 (مجاني - ممتاز للرياضيات)" },
-            { id: "google/gemini-3.5-flash-exp:free", label: "Gemini 3.5 Flash (المتقدم) (مجاني)" },
-            { id: "anthropic/claude-3.5-sonnet", label: "Claude 3.5 Sonnet (باشتراك)" },
-            { id: "openai/gpt-4o", label: "GPT-4o (باشتراك)" }
+            { id: "deepseek/deepseek-r1", label: "DeepSeek R1 (ممتاز للرياضيات)" },
+            { id: "google/gemini-4-argon", label: "Gemini 4 Argon (المتقدم)" },
+            { id: "anthropic/claude-3.5-sonnet", label: "Claude 3.5 Sonnet" },
+            { id: "openai/gpt-4o", label: "GPT-4o" }
         ]
     },
     ollama: {
         needsKey: false,
         hint: "يعمل محلياً على جهازك بدون إنترنت عبر برنامج Ollama.",
         models: [
-            { id: "qwen2.5-math:7b", label: "Qwen 2.5 Math 7B (مجاني محلي - مخصص للرياضيات)" },
-            { id: "llama3.1", label: "Llama 3.1 (مجاني محلي)" },
-            { id: "deepseek-r1:8b", label: "DeepSeek R1 8B (مجاني محلي)" }
+            { id: "qwen2.5-math:7b", label: "Qwen 2.5 Math 7B (مخصص للرياضيات)" },
+            { id: "llama3.1", label: "Llama 3.1" },
+            { id: "deepseek-r1:8b", label: "DeepSeek R1 8B" }
         ]
     },
     openai: {
         needsKey: true,
-        hint: "يتطلب مفتاح API مدفوع مع رصيد من https://openai.com.",
+        hint: "يتطلب مفتاح API من https://openai.com.",
         models: [
-            { id: "gpt-4o-mini", label: "GPT-4o Mini (باشتراك)" },
-            { id: "gpt-4o", label: "GPT-4o (باشتراك)" },
-            { id: "o3-mini", label: "OpenAI o3-mini (باشتراك - تفكير رياضي)" }
+            { id: "gpt-5", label: "GPT-5 (الجيل الجديد)" },
+            { id: "gpt-4o", label: "GPT-4o" },
+            { id: "o3", label: "OpenAI o3 (تفكير رياضي)" },
+            { id: "o4-mini", label: "OpenAI o4-mini" }
         ]
     },
     deepseek: {
         needsKey: true,
-        hint: "يتطلب مفتاح API مدفوع من https://deepseek.com.",
+        hint: "يتطلب مفتاح API من https://deepseek.com.",
         models: [
-            { id: "deepseek-reasoner", label: "DeepSeek R1 Reasoner (باشتراك - للرياضيات)" },
-            { id: "deepseek-chat", label: "DeepSeek V3 Chat (باشتراك)" }
+            { id: "deepseek-reasoner", label: "DeepSeek R1 Reasoner (للرياضيات)" },
+            { id: "deepseek-chat", label: "DeepSeek V3 Chat" }
         ]
     }
 };
