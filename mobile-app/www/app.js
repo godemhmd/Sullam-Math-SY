@@ -80,13 +80,14 @@ function updateDynamicKeyboards() {
         document.getElementById("kb-algebra")?.classList.remove("hidden");
         document.getElementById("kb-functions")?.classList.remove("hidden");
         document.getElementById("kb-analysis")?.classList.remove("hidden");
-        document.getElementById("kb-complex")?.classList.remove("hidden");
+        // kb-complex مخفية هنا وتظهر فقط في الجبر
     } else if (subject === "الجبر") {
         document.getElementById("kb-algebra")?.classList.remove("hidden");
         document.getElementById("kb-functions")?.classList.remove("hidden");
+        document.getElementById("kb-complex")?.classList.remove("hidden"); // تظهر عند اختيار الجبر
     } else if (subject === "الهندسة في الفراغ والأشعة" || subject === "الهندسة") {
         document.getElementById("kb-geometry")?.classList.remove("hidden");
-        document.getElementById("kb-algebra")?.classList.remove("hidden"); // الهندسة غالباً تحتاج جبر أساسي
+        document.getElementById("kb-algebra")?.classList.remove("hidden");
     } else if (subject === "الاحتمالات والإحصاء") {
         document.getElementById("kb-probability")?.classList.remove("hidden");
         document.getElementById("kb-algebra")?.classList.remove("hidden");

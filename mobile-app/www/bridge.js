@@ -107,7 +107,19 @@
             throw new Error("يرجى إدخال كود التفعيل الخاص بالسيرفر من نافذة الإعدادات.");
         }
 
-        const systemPrompt = "أنت أستاذ رياضيات سوري خبير. اشرح حل المسألة بالتفصيل خطوة بخطوة وفق سلم التصحيح الوزاري السوري بصيغة JSON. يجب أن يحتوي الرد على حقل 'steps' وهو قائمة من الكائنات التي تحتوي 'title' و 'reason' و 'math' و 'tip'.";
+        const actualProblem = (problemText && problemText.trim() !== "") ? problemText : "مسألة مستخرجة من الصورة المرفقة";
+
+        const systemPrompt = `أنت أستاذ رياضيات سوري خبير. اشرح حل المسألة بالتفصيل وفق سلم التصحيح الوزاري السوري بصيغة JSON صالحة.
+يجب أن يحتوي الرد على الحقول التالية حصراً:
+- "problem_latex": نص المسألة أو "${actualProblem}"
+- "final_answer": النتيجة النهائية بوضوح في الأعلى (مثل: الجواب هو ...)
+- "steps": قائمة من الكائنات بحيث يحتوي كل كائن على:
+  * "title": عنوان الخطوة (مثل: الخطوة 1، الخطوة 2...)
+  * "reason": سبب الانتقال والخطوات بلغة عربية بسيطة ومباشرة يفهمها الطالب (مثل: التعويض المباشر، أو الضرب بعدد لإظهار نهاية شهيرة، أو قاعدة الاشتقاق) دون حشو
+  * "math": العلاقة الرياضية الخاصة بتلك الخطوة في سطر مستقل وباتجاه اليسار إلى اليمين (LTR). امنع دمج الرموز مثل 1x بل اكتب 1*x واكتب الكسور بشكل \\frac{بسط}{مقام}
+  * "tip": ملاحظة تعليمية هامة (اختياري)
+- "practice_problem": تمرين تدريبي مقترح مشابه`;
+
         let imageData = null;
         let mimeType = "image/jpeg";
 
@@ -121,7 +133,7 @@
             const activeModel = modelName || 'gemini-1.5-flash';
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${apiKey}`;
             
-            const parts = [{ text: `${systemPrompt}\n\nحل المسألة التالية:\n${problemText}` }];
+            const parts = [{ text: `${systemPrompt}\n\nحل المسألة التالية:\n${actualProblem}` }];
             if (imageData) {
                 parts.push({
                     inline_data: {
@@ -141,7 +153,7 @@
             const data = await res.json();
             if (!res.ok) throw new Error(data.error?.message || "فشل الاتصال بـ Gemini");
             const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "تم الحل";
-            return parseAiText(text, problemText, "سيرفر Gemini");
+            return parseAiText(text, actualProblem, "سيرفر Gemini");
         }
 
         if (provider === "ollama") {
@@ -153,14 +165,14 @@
                     model: modelName || "qwen2.5-math:7b",
                     messages: [
                         { role: "system", content: systemPrompt },
-                        { role: "user", content: problemText }
+                        { role: "user", content: actualProblem }
                     ],
                     stream: false
                 })
             });
             const data = await res.json();
             if (!res.ok) throw new Error("فشل الاتصال بـ Ollama المحلي");
-            return parseAiText(data.message.content, problemText, "سيرفر Ollama المحلي");
+            return parseAiText(data.message.content, actualProblem, "سيرفر Ollama المحلي");
         }
 
         // Standard OpenAI-compatible providers
@@ -180,7 +192,7 @@
             defaultModel = modelName || "deepseek-reasoner";
         }
 
-        const userContent = [{ type: "text", text: problemText || "حل المسألة في الصورة المرفقة" }];
+        const userContent = [{ type: "text", text: actualProblem }];
         if (imageData) {
             userContent.push({
                 type: "image_url",
@@ -208,7 +220,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error?.message || `فشل الاتصال بـ ${provider}`);
         const aiMsg = data.choices?.[0]?.message?.content || "تم الحل";
-        return parseAiText(aiMsg, problemText, `سيرفر ${provider.toUpperCase()}`);
+        return parseAiText(aiMsg, actualProblem, `سيرفر ${provider.toUpperCase()}`);
     }
 
     // Test connection with providers using proxied fetch
@@ -289,17 +301,21 @@
     }
 
     function parseAiText(rawText, problemText, sourceName) {
+        const fallbackProblem = (problemText && problemText.trim() !== "") ? problemText : "مسألة مستخرجة من الصورة المرفقة";
         try {
             const jsonMatch = rawText.match(/\{[\s\S]*\}/);
             if (jsonMatch) {
                 const parsed = JSON.parse(jsonMatch[0]);
                 parsed.source = sourceName;
+                if (!parsed.problem_latex || parsed.problem_latex.trim() === "" || parsed.problem_latex.trim() === "undefined") {
+                    parsed.problem_latex = fallbackProblem;
+                }
                 return parsed;
             }
         } catch(e) {}
 
         return {
-            problem_latex: problemText,
+            problem_latex: fallbackProblem,
             source: sourceName,
             steps: [{ title: "خطوات الحل", reason: rawText, math: "", tip: "" }],
             final_answer: "راجع الشرح أعلاه",
